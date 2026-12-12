@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leo Pfyl – Zeichnungen, Animationen, Plakate</title>
-  <meta name="description" content="Das Skizzenbuch von Leo Pfyl: Illustrationen, Animationen, Plakate und Webdesign.">
+  <meta name="description" content="Das Comicheft von Leo Pfyl: Illustrationen, Animationen, Plakate und Webdesign.">
   <link rel="icon" href="assets/img/marke/logo.png">
-  <link rel="preload" href="assets/fonts/permanent-marker.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <!-- Beim ersten Besuch liegt das geschlossene Skizzenbuch da. -->
+  <!-- Beim ersten Besuch liegt das geschlossene Comicheft da -->
   <script>
     document.documentElement.classList.add("js");
     try {
@@ -18,32 +18,28 @@
 </head>
 <body>
 
-  <!-- Filter fuer den "Line Boil": Linien zittern leicht wie in einer gezeichneten Animation -->
-  <svg class="filter" aria-hidden="true">
-    <filter id="boil-0"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
-    <filter id="boil-1"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
-    <filter id="boil-2"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="13"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
-  </svg>
-
-  <!-- Cover: das geschlossene Skizzenbuch, klappt beim ersten Besuch auf -->
+  <!-- Cover: das Comicheft, klappt beim ersten Besuch auf -->
   <div class="cover" aria-hidden="true">
     <div class="cover__deckel">
       <div class="cover__vorne">
-        <div class="cover__etikett">
-          <img src="assets/img/marke/logo.png" alt="">
-          <span class="cover__titel">Skizzenbuch</span>
-          <span class="cover__name">Leo Pfyl</span>
+        <div class="cover__kopf">
+          <p class="cover__logo">Leo Pfyl</p>
+          <p class="cover__nummer">Nr. 1<br>CHF 4.90</p>
         </div>
-        <span class="cover__gummi"></span>
+        <div class="cover__bild">
+          <img class="cover__figur" src="assets/img/figuren/hallo/001.png" alt="">
+          <p class="blase cover__spruch">Zeichnungen!<br>Animationen!<br>Plakate!</p>
+          <p class="sfx">NEU!</p>
+          <span class="cover__barcode"></span>
+          <p class="kasten cover__hinweis">Klick zum Aufschlagen</p>
+        </div>
       </div>
       <div class="cover__innen"></div>
     </div>
-    <p class="cover__hinweis">klick zum Aufschlagen</p>
   </div>
 
-
-  <!-- Register-Laschen: die Navigation ragt rechts aus dem Skizzenbuch.
-       data-abschnitt: bei welchem Abschnitt der Startseite die Lasche rot wird -->
+  <!-- Register-Laschen: unordentlich ins Heft gesteckt.
+       data-abschnitt: bei welchem Abschnitt der Startseite die Lasche aktiv wird -->
   <nav class="register" aria-label="Hauptnavigation">
     <a class="lasche" href="#vorne">Vorne</a>
     <a class="lasche" href="projekte.html" data-abschnitt="zeug">Zeug</a>
@@ -53,101 +49,79 @@
 
   <main class="seite">
 
-    <!-- Startseite: der Name zeichnet sich selbst -->
-    <section id="vorne" class="vorne">
-      <h1 class="schriftzug">
-        <canvas class="schriftzug__canvas" width="1000" height="662" aria-hidden="true"></canvas>
-        <span class="sr-only">Leo Pfyl</span>
-      </h1>
-      <p class="vorne__untertitel">zeichnet, animiert, macht Plakate&nbsp;– und manchmal auch Webseiten.</p>
+    <!-- Splash-Panel: die erste grosse Seite im Heft -->
+    <section id="vorne" class="splash panel">
+      <p class="kasten splash__ausgabe">Ausgabe Nr. 1 · in der Leo zeichnet</p>
 
+      <div class="splash__knall">
+        <span class="splash__knall-schatten" aria-hidden="true"></span>
+        <h1 class="schriftzug">
+          <canvas class="schriftzug__canvas" width="1000" height="473" aria-hidden="true"></canvas>
+          <span class="sr-only">Leo Pfyl</span>
+        </h1>
+      </div>
 
-      <a class="scroll-hinweis" href="#nase">
-        <img src="assets/img/deko/pfeil-kringel-2.png" alt="">
-        <span>runter&nbsp;scrollen</span>
-      </a>
+      <div class="splash__figur">
+        <p class="blase">Hoi! Ich bin Leo.</p>
+        <img class="hallo-figur" src="assets/img/figuren/hallo/001.png" alt="Gezeichneter Leo, der winkt">
+      </div>
+
+      <p class="kasten splash__untertitel">Zeichnet, animiert, macht Plakate – und manchmal auch Webseiten.</p>
+
+      <p class="sfx knallt" style="--x: 4%; --y: 62%; --w: 7.5rem; --gross: 1.7rem; --r: -12deg">WOW!</p>
     </section>
 
-    <!-- Daumenkino 1: Scrollen spielt die Animation Bild für Bild ab.
-         data-von / data-bis: zwischen welchem Fortschritt (0 bis 1) eine Notiz zu sehen ist -->
-    <section id="nase" class="daumenkino" data-frames="assets/img/daumenkino/nase" data-anzahl="90" data-strecke="220">
-      <div class="daumenkino__buehne">
-        <canvas class="daumenkino__canvas" role="img" aria-label="Animation: Eine Figur schnüffelt, ihre Nase wird immer grösser, ploppt ab und rennt davon."></canvas>
-        <p class="daumenkino__notiz" data-von="0.05" data-bis="0.45" style="--x: 58%; --y: 18%; --r: 6deg">*schnüff schnüff*</p>
-        <p class="daumenkino__notiz" data-von="0.5" data-bis="0.72" style="--x: 70%; --y: 30%; --r: -8deg">Hä?!</p>
-        <p class="daumenkino__notiz ist-gross" data-von="0.74" data-bis="0.88" style="--x: 72%; --y: 38%; --r: 10deg">PLOPP!</p>
-        <a class="daumenkino__notiz ist-link" href="#zeug" data-von="0.9" data-bis="1.01" style="--x: 68%; --y: 78%; --r: -3deg">
-          Folg der Nase
-          <img src="assets/img/deko/pfeil-einfach.png" alt="">
-        </a>
-      </div>
-    </section>
+    <!-- Highlights: die besten Arbeiten (alle mit "leine": true in data/projekte.json) -->
+    <section id="zeug" class="abschnitt">
+      <h2 class="titel">Frisch gedruckt!</h2>
+      <span class="doodle knallt" style="-webkit-mask-image: url('assets/img/deko/doodle-blitz.png'); mask-image: url('assets/img/deko/doodle-blitz.png'); --format: 130 / 260; --x: 23rem; --y: 2.2rem; --w: 46px; --r: 14deg; --farbe: var(--rot)"></span>
 
-    <!-- Wäscheleine mit den besten Arbeiten. Die Karten kommen aus data/projekte.json (alle mit "leine": true) -->
-    <section id="zeug" class="abschnitt leine-abschnitt">
-      <h2 class="notiz">Frisch aus dem Heft</h2>
-      <!-- Randkritzel: zeichnet sich beim Scrollen selbst, rot eingefärbt -->
-      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/pfeil-kringel-1.png'); mask-image: url('assets/img/deko/pfeil-kringel-1.png'); --format: 511 / 520; --x: 27rem; --y: 2.5rem; --w: 80px; --r: 95deg"></span>
+      <ul class="comicseite highlights"></ul>
 
-      <div class="leine" aria-label="Ausgewählte Arbeiten – zum Verschieben an der Leine ziehen">
-        <svg class="leine__seil" aria-hidden="true"><path /></svg>
-        <ul class="leine__spur"></ul>
-      </div>
-      <p class="leine__hinweis">← an der Leine ziehen →</p>
-
-      <div class="leine__fuss">
-        <img class="leine__figur" src="assets/img/figuren/zeigend.png" alt="Leo zeigt nach oben auf die Wäscheleine">
+      <div class="highlights__fuss">
+        <img class="highlights__figur" src="assets/img/figuren/zeigend.png" alt="Leo zeigt nach oben auf die Bilder">
         <div>
-          <p class="leine__sprechblase">Das da oben sind meine Lieblinge.<br>Der Rest liegt hier:</p>
-          <a class="knopf" href="projekte.html">Mehr Zeug</a>
+          <p class="blase">Das da oben sind meine Lieblinge. Der Rest liegt hier:</p>
+          <a class="knopf" href="projekte.html">Alles Zeug ansehen!</a>
         </div>
       </div>
     </section>
 
     <!-- Über mich -->
     <section id="ich" class="abschnitt ich">
-      <h2 class="notiz">Das bin ich (in echt)</h2>
-      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-stern.png'); mask-image: url('assets/img/deko/doodle-stern.png'); --format: 242 / 260; --x: 25rem; --y: 2.5rem; --w: 46px; --r: 12deg"></span>
-      <figure class="foto">
-        <img src="assets/img/foto/leo.jpg" alt="Foto von Leo Pfyl" width="900" height="960">
-        <img class="foto__klebeband" src="assets/img/deko/klebeband-2.png" alt="">
-      </figure>
-      <div class="ich__text">
-        <p>Hoi, ich bin Leo. Ich zeichne eigentlich ständig&nbsp;– und irgendwann fangen die Zeichnungen an, sich zu bewegen.</p>
-        <p class="platzhalter">Hier kommt noch ein bisschen mehr über dich hin.</p>
-      </div>
-      <!-- Die gezeichnete Version winkt, wenn man mit der Maus drüberfährt -->
-      <div class="ich__figur-box">
-        <p class="ich__hinweis">der bin auch ich&nbsp;↓</p>
-        <img class="ich__figur" src="assets/img/figuren/hallo/001.png" alt="Gezeichneter Leo, der winkt">
+      <h2 class="titel">Das bin ich!</h2>
+      <span class="doodle knallt" style="-webkit-mask-image: url('assets/img/deko/doodle-stern.png'); mask-image: url('assets/img/deko/doodle-stern.png'); --format: 242 / 260; --x: 17rem; --y: 2rem; --w: 52px; --r: 12deg; --farbe: var(--blau)"></span>
+
+      <div class="comicseite">
+        <figure class="panel ich__foto">
+          <img src="assets/img/foto/leo.jpg" alt="Foto von Leo Pfyl" width="900" height="960">
+          <figcaption class="kasten">Leo, in echt</figcaption>
+        </figure>
+
+        <div class="panel ich__text">
+          <p class="kasten">Inzwischen, im Atelier …</p>
+          <p>Hoi, ich bin Leo. Ich zeichne eigentlich ständig – und irgendwann fangen die Zeichnungen an, sich zu bewegen.</p>
+          <p class="platzhalter">Hier kommt noch ein bisschen mehr über dich hin.</p>
+        </div>
+
+        <div class="panel ich__figur-panel">
+          <p class="blase">Und das bin ich gezeichnet!</p>
+          <img class="ich__figur hallo-figur" src="assets/img/figuren/hallo/001.png" alt="Gezeichneter Leo, der winkt">
+        </div>
       </div>
     </section>
 
-    <!-- Daumenkino 2: führt zum Kontaktformular -->
-    <section id="glas" class="daumenkino" data-frames="assets/img/daumenkino/glas" data-anzahl="75" data-strecke="200">
-      <div class="daumenkino__buehne">
-        <canvas class="daumenkino__canvas" role="img" aria-label="Animation: Eine Figur schnüffelt und fliegt ihrer Nase hinterher, direkt gegen ein Glas mit einer Blume."></canvas>
-        <p class="daumenkino__notiz" data-von="0.05" data-bis="0.5" style="--x: 22%; --y: 10%; --r: -5deg">Was riecht da so gut?</p>
-        <p class="daumenkino__notiz ist-gross" data-von="0.6" data-bis="0.82" style="--x: 50%; --y: 12%; --r: 8deg">WUSCH!</p>
-        <p class="daumenkino__notiz" data-von="0.86" data-bis="1.01" style="--x: 60%; --y: 92%; --r: -4deg">Autsch. Schreib mir lieber.</p>
-      </div>
-    </section>
-
-    <!-- Kontakt -->
+    <!-- Kontakt: nur Socials -->
     <section id="post" class="abschnitt post">
-      <h2 class="notiz">Schreib mir was rein</h2>
-      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/pfeil-dick.png'); mask-image: url('assets/img/deko/pfeil-dick.png'); --format: 407 / 520; --x: 25rem; --y: 3rem; --w: 54px; --r: 160deg"></span>
-
-      <p class="post__text">Ein Auftrag, eine Idee oder einfach Hallo? Schreib mir:</p>
-
-      <!-- Die Adresse wird erst per JavaScript zusammengesetzt, damit Spam-Bots sie nicht einfach auslesen -->
-      <a class="post__mail" data-name="hallo" data-domain="leopfyl.ch" href="#post">hallo [at] leopfyl.ch</a>
-
-      <p class="post__text">oder find mich hier:</p>
-      <div class="socials socials--gross">
-        <a href="https://www.instagram.com/pfyyl/" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/img/marke/instagram.png" alt=""></a>
-        <a href="https://www.linkedin.com/in/leo-pfyl-09a23332b/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="assets/img/marke/linkedin.png" alt=""></a>
+      <h2 class="titel">Bleib dran!</h2>
+      <div class="post__inhalt">
+        <p class="blase">Lust auf ein Projekt zusammen oder einfach Hallo sagen? Find mich hier!</p>
+        <div class="socials socials--gross">
+          <a href="https://www.instagram.com/pfyyl/" target="_blank" rel="noopener"><img src="assets/img/marke/instagram.png" alt="">@pfyyl</a>
+          <a href="https://www.linkedin.com/in/leo-pfyl-09a23332b/" target="_blank" rel="noopener"><img src="assets/img/marke/linkedin.png" alt="">Leo Pfyl</a>
+        </div>
       </div>
+      <p class="sfx knallt" style="--x: auto; right: 4%; --y: 1rem; --w: 8rem; --gross: 1.8rem; --r: 10deg; --sfx-farbe: var(--blau); color: var(--gelb)">KLICK!</p>
     </section>
 
   </main>
@@ -155,7 +129,7 @@
   <footer class="fuss">
     <img class="fuss__figur" src="assets/img/figuren/zeichnend.png" alt="Leo sitzt da und zeichnet">
     <div class="fuss__text">
-      <p>Diese Seite wurde von Hand gezeichnet.</p>
+      <p class="kasten">Fortsetzung folgt …</p>
       <div class="socials">
         <a href="https://www.instagram.com/pfyyl/" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/img/marke/instagram.png" alt=""></a>
         <a href="https://www.linkedin.com/in/leo-pfyl-09a23332b/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="assets/img/marke/linkedin.png" alt=""></a>

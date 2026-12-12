@@ -5,18 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projekt – Leo Pfyl</title>
   <link rel="icon" href="assets/img/marke/logo.png">
-  <link rel="preload" href="assets/fonts/permanent-marker.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
-
-  <svg class="filter" aria-hidden="true">
-    <filter id="boil-0"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
-    <filter id="boil-1"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
-    <filter id="boil-2"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="13"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
-  </svg>
-
 
   <nav class="register" aria-label="Hauptnavigation">
     <a class="lasche" href="index.html">Vorne</a>
@@ -28,43 +21,33 @@
   <main class="seite">
     <!-- Der Inhalt wird aus data/projekte.json gefüllt (projekt.html?p=slug) -->
     <article class="abschnitt projekt">
-      <a class="zurueck" href="projekte.html">
-        <img src="assets/img/deko/pfeil-einfach.png" alt="">
-        zurück zum Zeug
-      </a>
+      <a class="kasten zurueck" href="projekte.html">← Zurück zu allem Zeug</a>
 
       <header class="projekt__kopf">
-        <h1 class="notiz projekt__titel"></h1>
+        <h1 class="titel projekt__titel"></h1>
         <p class="projekt__notiz"></p>
         <dl class="projekt__infos"></dl>
       </header>
 
-      <figure class="eingeklebt projekt__hauptbild">
-        <img class="klebeband klebeband--links" src="assets/img/deko/klebeband-1.png" alt="">
-        <img class="klebeband klebeband--rechts" src="assets/img/deko/klebeband-3.png" alt="">
-      </figure>
+      <figure class="panel projekt__hauptbild"></figure>
 
       <div class="projekt__text"></div>
 
       <div class="projekt__galerie"></div>
 
       <section class="projekt__skizzen" hidden>
-        <h2 class="notiz">Aus dem Skizzenbuch</h2>
+        <h2 class="titel">Hinter den Kulissen</h2>
         <div class="projekt__galerie"></div>
       </section>
 
-      <a class="naechstes" href="projekte.html">
-        <span class="naechstes__label">Nächstes Projekt</span>
-        <span class="naechstes__titel"></span>
-        <img src="assets/img/deko/pfeil-kringel-1.png" alt="">
-      </a>
+      <a class="knopf naechstes" href="projekte.html">Fortsetzung: <span class="naechstes__titel"></span> →</a>
     </article>
   </main>
 
   <footer class="fuss">
     <img class="fuss__figur" src="assets/img/figuren/zeichnend.png" alt="Leo sitzt da und zeichnet">
     <div class="fuss__text">
-      <p>Diese Seite wurde von Hand gezeichnet.</p>
+      <p class="kasten">Fortsetzung folgt …</p>
       <div class="socials">
         <a href="https://www.instagram.com/pfyyl/" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/img/marke/instagram.png" alt=""></a>
         <a href="https://www.linkedin.com/in/leo-pfyl-09a23332b/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="assets/img/marke/linkedin.png" alt=""></a>

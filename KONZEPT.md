@@ -1,96 +1,70 @@
 # Konzept – Portfolio Leo Pfyl
 
-> Arbeitsstand: 21.10.2026 · Abgabe: Januar 2027
+> Arbeitsstand: 12.12.2026 · Abgabe: Januar 2027
+> Vorherige Version („Skizzenbuch“) gesichert unter `C:\Users\leopf\GitHub\Sicherungen\Portfolio-Skizzenbuch-Version-2026-12-12.zip`
 
 ## Idee in einem Satz
 
-Die Webseite ist **ein Skizzenbuch, das lebt**: liniertes Papier, eingeklebte Arbeiten, Kritzeleien am Rand – und alles bewegt sich, als würde es gerade gezeichnet.
+Die Webseite ist **ein Comicheft im Pop-Art-Stil**: Ausgabe Nr. 1, mit Cover, Panels, Sprechblasen, Soundwörtern und Rasterpunkten – Leos Figuren sind die Helden.
 
-## Look
+## Look (klassische Pop-Art, Roy Lichtenstein)
 
 | | |
 |---|---|
-| **Papier** | liniert, wie ein Schulheft, mit **rotem Randstrich** links |
-| **Farben** | Schwarz (Tusche) + Weiss (Papier) + **Rot** als Akzent (wie ein Korrekturstift) |
-| **Linien** | leicht „zitternd“ (Line Boil), damit alles gezeichnet und lebendig wirkt |
-| **Schrift** | Titel in **Leos eigener Handschrift** (eigene Schrift), Fliesstext in einer gut lesbaren Schrift |
-| **Tonalität** | locker und witzig, Du-Form |
-| **Sprache** | nur Deutsch |
-| **Fokus** | Desktop zuerst, Handy funktioniert aber auch |
+| **Farben** | Rot `#e4252a`, Gelb `#ffd400`, Blau `#1c8fe3`, Schwarz, Weiss, leicht vergilbtes Comicpapier |
+| **Rasterpunkte** | Ben-Day-Dots auf Hintergründen, Panels und Foto |
+| **Konturen** | dicke schwarze Linien, harte Schatten ohne Unschärfe |
+| **Schriften** | Titel: Bangers (Comic-Lettering) · Sprechblasen/Kästen: Comic Neue · Text: Karla – später evtl. Leos Handschrift |
+| **Doodles** | Leos Doodles in Druckfarben eingefärbt |
+| **Tonalität** | locker und witzig, Du-Form, nur Deutsch |
 
-## Buch-Gefühl (Mix aus Buch und Scrollen)
+## Comic-Bausteine
 
-- **Cover:** Beim ersten Besuch liegt ein geschlossenes Skizzenbuch da. Der Umschlag klappt auf.
-- **Register-Laschen rechts:** Zettel, die seitlich aus dem Buch ragen – das ist die Navigation. Klick = blättert dorthin.
-- **Übergänge:** Beim Seitenwechsel malt ein roter Kritzelstrich den Bildschirm voll und gibt die neue Seite frei – wie Umblättern.
-- **Dazwischen** wird ganz normal gescrollt.
+- **Panel** – Bild mit dicker Kontur und hartem Schatten
+- **Erzähl-Kasten** – gelbes Kästchen („Inzwischen, im Atelier …“)
+- **Sprechblase** – mit Zipfel
+- **Soundwort** – Zackenexplosion (POW!, ZACK!, WOW!)
+- **Comic-Seite** – Raster mit Panels in verschiedenen Grössen
 
-### Register-Laschen (Arbeitstitel – Texte schreibt Leo)
+Vorerst im Code gebaut – später evtl. durch Leos Zeichnungen ersetzt.
 
-| Lasche | führt zu |
+## Aufbau
+
+| Bereich | Als Comic |
 |---|---|
-| **Vorne** | Startseite |
-| **Zeug** | alle Projekte |
-| **Ich** | Über mich |
-| **Post** | Kontakt |
+| **Cover** | beim ersten Besuch: Heft-Cover mit Logo „LEO PFYL“, Nr. 1, Preis, Barcode, „NEU!“, winkende Figur – klappt auf |
+| **Vorne** | Splash-Panel: Name zeichnet sich selbst auf einer gelben Explosion, Figur mit Sprechblase „Hoi! Ich bin Leo.“ |
+| **Frisch gedruckt!** | die Lieblingsprojekte als Comic-Seite; zeigende Figur + Knopf „Alles Zeug ansehen!“ |
+| **Das bin ich!** | Foto mit Rasterpunkten, Text im Panel, gezeichnete Figur mit Sprechblase (winkt) |
+| **Bleib dran!** | Sprechblase + Instagram (@pfyyl) und LinkedIn – keine Mail |
+| **Zeug** (eigene Seite) | alle Projekte als Comic-Seite, Filter nach Kategorie |
+| **Projekt** (eigene Seite) | Titel, Infos, grosses Panel, Beschreibung als Erzähl-Kasten, Galerie, „Hinter den Kulissen“, „Fortsetzung: …“ |
 
-## Startseite
+## Navigation
 
-1. **Cover klappt auf** → „Leo Pfyl“ **zeichnet sich selbst** Strich für Strich
-2. **„Frisch aus dem Heft“** – eine **Wäscheleine** mit den 5–6 besten Arbeiten, die schaukelt (Maus, Scroll, anstupsen). Klick öffnet das Projekt.
-3. **Zeigende Figur** zeigt auf „Mehr Zeug →“
-4. **Daumenkino** – eine von Leos Procreate-Animationen läuft beim Scrollen Bild für Bild ab (vorwärts und rückwärts)
-5. **„Das bin ich (in echt)“** – echtes Foto, mit Klebeband eingeklebt, ein paar Sätze, daneben die **Hallo-Figur**, die beim Hover winkt
-6. **„Schreib mir was rein“** – Mail-Adresse zum Anklicken und Socials (kein Formular)
-7. **Footer** – die **zeichnende Figur** sitzt da und zeichnet, Instagram + LinkedIn (eigenes Social-Zeichen)
+Register-Laschen rechts, **unordentlich ins Heft gesteckt**: jede mit eigener Form, Farbe, Schräglage und Tiefe. Aktive Lasche steht weiter heraus.
 
-## Projekte-Seite („Zeug“)
+## Bewegung
 
-- Alle ca. 15 Projekte, **in Reihen, aber leicht schief eingeklebt** (Klebestreifen)
-- Unter jedem Projekt eine **handschriftliche Notiz** als Titel
-- **Filter** als handgezeichnete Tabs: Alles · Animation · Plakate · Illustration · Web (Figma)
-- Hover: Karte richtet sich gerade, hebt sich leicht an; bei Animationen startet die Vorschau
-
-## Projekt-Detailseite
-
-- Titel, Jahr, Kategorie, Beschreibung, Tools, Auftraggeber (falls vorhanden)
-- Grosse Bilder / Videos
-- **Skizzen aus dem Entstehungsprozess**
-- Weiter zum nächsten Projekt (mit Übergang)
-
-## Bewegung im Skizzenbuch
-
-- Bilder werden beim Scrollen **hingeklebt** (fallen leicht schräg aufs Papier, Klebestreifen klatscht drauf)
-- **Kritzeleien am Rand** zeichnen sich beim Scrollen selbst: rote Pfeile, Kreise, Unterstreichungen, Sternchen
-- Papierschnipsel bewegen sich unterschiedlich schnell (Tiefe)
-- Buttons: gezeichnete, leicht schiefe Umrandung, beim Hover **schraffiert ausgemalt**
-- Links: Unterstreichung **zeichnet sich live** beim Hover
-- **3 Daumenkinos** aus bestehenden Procreate-Animationen (Platzierung je nach Inhalt)
-- Normaler Mauszeiger (kein Bleistift)
-
-## Fehlerseite (404)
-
-Die zeichnende Figur: „Diese Seite gibt’s noch nicht – ich zeichne sie gerade.“
-
-## CMS (kommt, wenn die Seite steht)
-
-- `leopfyl.ch/admin`, geschützt mit Login
-- Projekte hinzufügen, bearbeiten, löschen, Reihenfolge ändern
-- Felder: Titel, Notiz, Kategorie, Jahr, Beschreibung, Tools, Auftraggeber, Titelbild, Bilder/Videos, Prozess-Skizzen, „auf der Wäscheleine zeigen“ ja/nein
-- Bis das CMS steht, liegen die Projekte in einer eigenen Datendatei – das CMS übernimmt später genau diese Daten
+- Cover klappt auf, Name zeichnet sich selbst
+- Panels, Titel und Sprechblasen **knallen beim Scrollen rein**
+- Soundwörter und Doodles **ploppen auf**
+- Projekt-Panel beim Hover: springt nach vorne, Schatten wächst, Soundwort erscheint
+- Filter: Panels rutschen an neuen Platz
+- Figuren winken (Hover, Antippen, einmal beim Hinscrollen)
+- Tusche-Spur am Mauszeiger
 
 ## Technik
 
 | Teil | Technik |
 |---|---|
 | Seite | HTML, CSS, JavaScript |
-| Animationen | GSAP (inkl. ScrollTrigger) |
-| CMS | PHP + MySQL (läuft auf Hostpoint) |
+| Animationen | GSAP (ScrollTrigger, Flip) |
+| Daten | `data/projekte.json` (später vom CMS gepflegt) |
+| CMS | PHP + MySQL (läuft auf Hostpoint) – kommt, wenn die Seite steht |
 | Versionierung | Git, Commit & Push mit **GitHub Desktop** |
-| Hochladen | GitHub Action lädt bei jedem Push automatisch per SFTP auf Hostpoint |
-| Sicherheit | Zugangsdaten nur als GitHub Secrets bzw. in Config-Dateien ausserhalb des Repos, Passwort nur als Hash |
+| Hochladen | GitHub Action lädt bei jedem Push per SFTP auf Hostpoint |
 
-## Vorerst nicht
+## Verworfen
 
-- Geräusche (im Hinterkopf behalten: Papierrascheln, Stiftkratzen – mit Aus-Knopf)
-- Englische Version
+Skizzenbuch-Look (liniertes Papier, Wäscheleine, Daumenkino, Line Boil), Kritzel-Übergang, Kontaktformular und Mail-Link, 404-Seite, Geräusche, englische Version.

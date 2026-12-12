@@ -1,24 +1,11 @@
 // ==========================================================================
-// Skizzenbuch – Animationen
+// Comicheft – Animationen und Inhalte
 // ==========================================================================
 
-// ---------- Line Boil ----------
-// Alle Elemente mit filter: url(#boil-0) bekommen reihum leicht andere
-// Verzerrungen. So "zittern" die Linien wie bei einer gezeichneten Animation.
-function lineBoil() {
-  const elemente = [...document.querySelectorAll("*")].filter(
-    (el) => getComputedStyle(el).filter.includes("boil")
-  );
-  let bild = 0;
-  setInterval(() => {
-    bild = (bild + 1) % 3;
-    elemente.forEach((el) => (el.style.filter = `url(#boil-${bild})`));
-  }, 140);
-}
+// ---------- Hilfsfunktionen ----------
 
-// ---------- Bildfolge laden ----------
 // Lädt alle Frames einer Animation (001.png, 002.png, ...) und wartet,
-// bis sie bereit sind.
+// bis sie bereit sind (oder fehlgeschlagen – dann hängt nichts).
 function ladeFrames(ordner, anzahl) {
   const bilder = [];
   for (let i = 1; i <= anzahl; i++) {
@@ -26,9 +13,49 @@ function ladeFrames(ordner, anzahl) {
     img.src = `${ordner}/${String(i).padStart(3, "0")}.png`;
     bilder.push(img);
   }
-  // Warten, bis jedes Bild geladen ist (oder fehlgeschlagen – dann hängt nichts)
   const geladen = (img) => img.complete ? Promise.resolve() : new Promise((fertig) => { img.onload = img.onerror = fertig; });
   return Promise.all(bilder.map(geladen)).then(() => bilder);
+}
+
+// Alle Projekte stehen in data/projekte.json (später vom CMS gepflegt)
+let projektCache = null;
+function ladeProjekte() {
+  projektCache ??= fetch("data/projekte.json").then((r) => r.json());
+  return projektCache;
+}
+
+// Text sicher ins HTML einsetzen (keine Sonderzeichen-Überraschungen)
+function sicher(text = "") {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// ---------- Cover ----------
+// Beim ersten Besuch: Das Comicheft klappt auf. Auf Klick sofort,
+// sonst nach einem kurzen Moment von selbst.
+function coverAufklappen() {
+  const html = document.documentElement;
+  if (!html.classList.contains("mit-cover")) return Promise.resolve();
+
+  return new Promise((fertig) => {
+    const cover = document.querySelector(".cover");
+    let offen = false;
+    const zu = () => { html.classList.remove("mit-cover"); fertig(); };
+    const oeffnen = () => {
+      if (offen) return;
+      offen = true;
+      try { sessionStorage.setItem("cover-gesehen", "1"); } catch (_) {}
+      gsap.timeline({ onComplete: zu })
+        .to(".cover__hinweis", { opacity: 0, duration: 0.15 })
+        .to(".cover__deckel", { rotationY: -165, duration: 1, ease: "power2.inOut" }, 0.1)
+        .to(cover, { opacity: 0, duration: 0.25 }, "-=0.25");
+      setTimeout(zu, 2200);   // Sicherheitsnetz, falls der Browser Animationen pausiert
+    };
+    cover.addEventListener("click", oeffnen);
+    addEventListener("keydown", oeffnen, { once: true });
+    setTimeout(oeffnen, 1800);
+  });
 }
 
 // ---------- Der Name zeichnet sich selbst ----------
@@ -55,311 +82,47 @@ async function schriftzug() {
   });
 }
 
-// ---------- Cover ----------
-// Beim ersten Besuch: Gummiband springt weg, der Umschlag klappt nach links auf.
-// Auf Klick sofort, sonst nach einem kurzen Moment von selbst.
-function coverAufklappen() {
-  const html = document.documentElement;
-  if (!html.classList.contains("mit-cover")) return Promise.resolve();
-
-  return new Promise((fertig) => {
-    const cover = document.querySelector(".cover");
-    let offen = false;
-    const oeffnen = () => {
-      if (offen) return;
-      offen = true;
-      try { sessionStorage.setItem("cover-gesehen", "1"); } catch (_) {}
-      gsap.timeline({
-        onComplete: () => {
-          html.classList.remove("mit-cover");
-          fertig();
-        },
-      })
-        .to(".cover__hinweis", { opacity: 0, duration: 0.2 })
-        .to(".cover__gummi", { x: 60, rotation: 25, opacity: 0, duration: 0.35, ease: "back.in(2)" }, 0)
-        .to(".cover__deckel", { rotationY: -165, duration: 1.1, ease: "power2.inOut" }, 0.25)
-        .to(cover, { opacity: 0, duration: 0.3 }, "-=0.3");
-      // Sicherheitsnetz, falls der Browser Animationen pausiert
-      setTimeout(() => { html.classList.remove("mit-cover"); fertig(); }, 2500);
-    };
-    cover.addEventListener("click", oeffnen);
-    addEventListener("keydown", oeffnen, { once: true });
-    setTimeout(oeffnen, 1400);
-  });
-}
-
-// ---------- Startseite: Ablauf ----------
 async function intro() {
   await coverAufklappen();
   await schriftzug();
-
-  gsap.to(".vorne__untertitel", { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" });
-  gsap.to(".scroll-hinweis", { opacity: 1, duration: 0.6, delay: 0.8 });
+  gsap.to(".splash__untertitel", { opacity: 1, duration: 0.5, ease: "power2.out" });
 }
 
-// ---------- Wäscheleine ----------
-// Die Karten hängen an einer durchhängenden Leine und schaukeln wie ein Pendel.
-// Anstösse kommen von der Maus, vom Ziehen an der Leine und vom Scrollen.
-async function waescheleine() {
-  const leine = document.querySelector(".leine");
-  const spur = leine.querySelector(".leine__spur");
-  const seil = leine.querySelector(".leine__seil path");
+// ---------- Projekt-Panels ----------
+// Grössen wiederholen sich in diesem Muster, so entsteht eine Comic-Seite
+const PANEL_MUSTER = ["ist-gross", "ist-hoch", "", "", "ist-breit", ""];
+const SOUNDWOERTER = ["ZACK!", "POW!", "WUSCH!", "BAM!", "KAWUMM!", "PENG!", "BOING!", "WOW!"];
 
+function heftPanel(p, i) {
+  const li = document.createElement("li");
+  li.className = `heft-panel ${PANEL_MUSTER[i % PANEL_MUSTER.length]}`;
+  li.dataset.kategorie = p.kategorie;
+  li.innerHTML = `
+    <a href="projekt.html?p=${encodeURIComponent(p.slug)}" data-sfx="${SOUNDWOERTER[i % SOUNDWOERTER.length]}">
+      <span class="panel">
+        <img class="heft-panel__bild" src="${p.bild}" alt="" loading="lazy">
+        <span class="kasten">${sicher(p.titel)}</span>
+        <span class="heft-panel__notiz">${sicher(p.notiz)} · ${p.jahr}</span>
+      </span>
+    </a>`;
+  return li;
+}
+
+// Startseite: die Lieblinge (alle mit "leine": true)
+async function highlights() {
+  const liste = document.querySelector(".highlights");
   const projekte = (await ladeProjekte()).filter((p) => p.leine);
-
-  const ABSTAND = 240;        // Abstand zwischen den Karten
-  const DURCHHANG = 70;       // wie tief die Leine in der Mitte hängt
-  const OBEN = 40;            // Höhe der Leine an den Enden
-
-  const karten = projekte.map((p, i) => {
-    const li = document.createElement("li");
-    li.className = "karte";
-    li.innerHTML = `
-      <img class="karte__klammer" src="assets/img/deko/klammer-${(i % 2) + 1}.png" alt="">
-      <a href="projekt.html?p=${p.slug}" draggable="false">
-        <img class="karte__bild" src="${p.bild}" alt="" draggable="false">
-        <span class="karte__titel">${p.titel}</span>
-        <span class="karte__notiz">${p.notiz}</span>
-      </a>`;
-    spur.append(li);
-    return { el: li, x: i * ABSTAND, winkel: (Math.random() - 0.5) * 20, tempo: 0 };
-  });
-
-  let breite = leine.clientWidth;
-  const spurBreite = (karten.length - 1) * ABSTAND;
-  let verschiebung = 0;       // wie weit die Leine seitlich gezogen ist
-  let schwung = 0;            // Tempo beim Loslassen (läuft aus)
-  let zieht = false;
-
-  // Startposition: Karten mittig, wenn sie Platz haben, sonst am linken Rand
-  const minVerschiebung = () => Math.min(80, breite - spurBreite - 120);
-  const maxVerschiebung = () => Math.max(120, (breite - spurBreite) / 2);
-  verschiebung = spurBreite < breite - 200 ? (breite - spurBreite) / 2 : 110;
-
-  // Höhe der Leine an einer Stelle x (Parabel)
-  const seilY = (x) => {
-    const t = Math.min(1, Math.max(0, x / breite));
-    return OBEN + DURCHHANG * 4 * t * (1 - t);
-  };
-
-  function seilZeichnen() {
-    seil.setAttribute("d", `M -10 ${OBEN} Q ${breite / 2} ${OBEN + DURCHHANG * 2} ${breite + 10} ${OBEN}`);
-  }
-
-  // Ziehen an der Leine
-  let startX = 0, letztesX = 0, letzteZeit = 0, gezogenWeit = false;
-  leine.addEventListener("pointerdown", (e) => {
-    zieht = true;
-    gezogenWeit = false;
-    startX = letztesX = e.clientX;
-    letzteZeit = performance.now();
-    schwung = 0;
-    leine.setPointerCapture(e.pointerId);
-    leine.classList.add("ist-gezogen");
-  });
-  leine.addEventListener("pointermove", (e) => {
-    const dx = e.clientX - letztesX;
-    if (zieht) {
-      const jetzt = performance.now();
-      verschiebung += dx;
-      schwung = dx / Math.max(1, jetzt - letzteZeit) * 16;
-      letzteZeit = jetzt;
-      if (Math.abs(e.clientX - startX) > 5) gezogenWeit = true;
-      karten.forEach((k) => (k.tempo -= dx * 0.6));
-    } else {
-      // Maus streift die Karten: die in der Nähe bekommen einen Schubs
-      const rand = leine.getBoundingClientRect().left;
-      karten.forEach((k) => {
-        const abstand = Math.abs(rand + k.x + verschiebung - e.clientX);
-        if (abstand < 110) k.tempo += dx * 0.5 * (1 - abstand / 110);
-      });
-    }
-    letztesX = e.clientX;
-  });
-  const loslassen = () => {
-    zieht = false;
-    leine.classList.remove("ist-gezogen");
-  };
-  leine.addEventListener("pointerup", loslassen);
-  leine.addEventListener("pointercancel", loslassen);
-  // Nach dem Ziehen soll kein Link aufgehen
-  leine.addEventListener("click", (e) => { if (gezogenWeit) e.preventDefault(); }, true);
-
-  // Mit der Tastatur zu einer Karte springen: Leine so schieben, dass sie sichtbar ist
-  karten.forEach((k) => {
-    k.el.querySelector("a").addEventListener("focus", () => {
-      leine.scrollLeft = 0;
-      if (k.x + verschiebung < 100 || k.x + verschiebung > breite - 100) {
-        verschiebung = breite / 2 - k.x;
-      }
-    });
-  });
-
-  // Scrollen schaukelt die Karten ein wenig
-  let letzterScroll = scrollY;
-  addEventListener("scroll", () => {
-    const d = Math.max(-30, Math.min(30, scrollY - letzterScroll));   // Sprünge (z. B. Laschen-Klick) nicht übertreiben
-    letzterScroll = scrollY;
-    karten.forEach((k, i) => (k.tempo += d * (i % 2 ? 0.25 : -0.25)));
-  }, { passive: true });
-
-  addEventListener("resize", () => {
-    breite = leine.clientWidth;
-    seilZeichnen();
-  });
-
-  // Physik: jede Karte ist ein gedämpftes Pendel
-  let sichtbar = false;
-  new IntersectionObserver(([e]) => (sichtbar = e.isIntersecting)).observe(leine);
-
-  let vorher = performance.now();
-  function schritt(jetzt) {
-    const dt = Math.min(0.05, (jetzt - vorher) / 1000);
-    vorher = jetzt;
-
-    if (!zieht) {
-      verschiebung += schwung;
-      schwung *= 0.92;
-      // Am Ende der Leine sanft zurückfedern
-      const min = minVerschiebung(), max = maxVerschiebung();
-      if (verschiebung < min) verschiebung += (min - verschiebung) * 0.15;
-      if (verschiebung > max) verschiebung += (max - verschiebung) * 0.15;
-    }
-
-    if (sichtbar) {
-      karten.forEach((k) => {
-        const beschleunigung = -60 * k.winkel - 3.2 * k.tempo;
-        k.tempo += beschleunigung * dt;
-        k.winkel += k.tempo * dt;
-        k.winkel = Math.max(-50, Math.min(50, k.winkel));
-        const x = k.x + verschiebung;
-        k.el.style.transform = `translate(${x - 90}px, ${seilY(x) + 4}px) rotate(${k.winkel}deg)`;
-      });
-    }
-    requestAnimationFrame(schritt);
-  }
-  seilZeichnen();
-  requestAnimationFrame(schritt);
+  projekte.forEach((p, i) => liste.append(heftPanel(p, i)));
 }
 
-// ---------- Daumenkino ----------
-// Die Bühne bleibt stehen (pin), während man scrollt. Der Scroll-Fortschritt
-// bestimmt, welches Frame gezeigt wird – vorwärts wie rückwärts.
-function daumenkinos() {
-  gsap.registerPlugin(ScrollTrigger);
-
-  document.querySelectorAll(".daumenkino").forEach((kino) => {
-    const buehne = kino.querySelector(".daumenkino__buehne");
-    const canvas = kino.querySelector(".daumenkino__canvas");
-    const ctx = canvas.getContext("2d");
-    const notizen = kino.querySelectorAll(".daumenkino__notiz");
-    const anzahl = Number(kino.dataset.anzahl);
-    let frames = null;
-    let fortschritt = 0;
-
-    function zeichne() {
-      // Notizen ein- und ausblenden
-      notizen.forEach((n) => {
-        const sichtbar = fortschritt >= Number(n.dataset.von) && fortschritt < Number(n.dataset.bis);
-        n.classList.toggle("ist-sichtbar", sichtbar);
-      });
-      if (!frames) return;
-      const i = Math.round(fortschritt * (anzahl - 1));
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(frames[i], 0, 0);
-    }
-
-    // Frames erst laden, wenn das Daumenkino in die Nähe kommt
-    ScrollTrigger.create({
-      trigger: kino,
-      start: "top bottom+=100%",
-      once: true,
-      onEnter: async () => {
-        frames = await ladeFrames(kino.dataset.frames, anzahl);
-        canvas.width = frames[0].naturalWidth;
-        canvas.height = frames[0].naturalHeight;
-        zeichne();
-      },
-    });
-
-    ScrollTrigger.create({
-      trigger: kino,
-      start: "top top",
-      end: `+=${kino.dataset.strecke}%`,
-      pin: buehne,
-      scrub: true,
-      onUpdate: (st) => {
-        fortschritt = st.progress;
-        zeichne();
-      },
-    });
-  });
-}
-
-// ---------- Aktive Register-Lasche ----------
-// Die Lasche des Abschnitts, der gerade zu sehen ist, wird rot.
-function aktiveLasche() {
-  const laschen = [...document.querySelectorAll(".lasche")];
-  const idVon = (l) => l.dataset.abschnitt || l.getAttribute("href").replace("#", "");
-  const abschnitte = laschen.map((l) => document.getElementById(idVon(l)));
-
-  // Aktiv ist der letzte Abschnitt, dessen Anfang schon über der Bildschirmmitte liegt
-  function aktualisieren() {
-    let aktiv = abschnitte[0];
-    abschnitte.forEach((a) => {
-      if (a && a.getBoundingClientRect().top < innerHeight / 2) aktiv = a;
-    });
-    laschen.forEach((l) => l.classList.toggle("ist-aktiv", idVon(l) === aktiv.id));
-  }
-  addEventListener("scroll", aktualisieren, { passive: true });
-  aktualisieren();
-}
-
-// ---------- Projektdaten ----------
-// Alle Projekte stehen in data/projekte.json (später vom CMS gepflegt).
-let projektCache = null;
-function ladeProjekte() {
-  projektCache ??= fetch("data/projekte.json").then((r) => r.json());
-  return projektCache;
-}
-
-// Text sicher ins HTML einsetzen (keine Sonderzeichen-Überraschungen)
-function sicher(text = "") {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
-}
-
-// Kleine Zufallsschräglage, aber für jedes Projekt immer gleich
-function schraeglage(slug, max = 3) {
-  let h = 0;
-  for (const z of slug) h = (h * 31 + z.charCodeAt(0)) % 1000;
-  return ((h / 1000) * 2 - 1) * max;
-}
-
-// ---------- Projekte-Seite: eingeklebte Karten + Filter ----------
+// ---------- Projekte-Seite: alle Panels + Filter ----------
 async function projektListe() {
   const liste = document.querySelector(".zeug__liste");
   const reiter = document.querySelector(".filter-reiter");
   const leer = document.querySelector(".zeug__leer");
   const projekte = await ladeProjekte();
 
-  projekte.forEach((p, i) => {
-    const li = document.createElement("li");
-    li.className = "zettel";
-    li.dataset.kategorie = p.kategorie;
-    li.style.setProperty("--r", `${schraeglage(p.slug)}deg`);
-    li.innerHTML = `
-      <a href="projekt.html?p=${encodeURIComponent(p.slug)}">
-        <span class="eingeklebt zettel__bild">
-          <img class="klebeband" src="assets/img/deko/klebeband-${(i % 3) + 1}.png" alt="">
-          <img src="${p.bild}" alt="" loading="lazy">
-        </span>
-        <span class="zettel__titel">${sicher(p.titel)}</span>
-        <span class="zettel__notiz">${sicher(p.notiz)} · ${p.jahr}</span>
-      </a>`;
-    liste.append(li);
-  });
+  projekte.forEach((p, i) => liste.append(heftPanel(p, i)));
 
   // Filter-Knöpfe aus den vorhandenen Kategorien
   const kategorien = ["Alles", ...new Set(projekte.map((p) => p.kategorie))];
@@ -370,7 +133,7 @@ async function projektListe() {
     knopf.className = "filter-reiter__knopf";
     knopf.dataset.kategorie = k;
     knopf.setAttribute("aria-pressed", k === "Alles");
-    knopf.innerHTML = `${k} <span class="filter-reiter__anzahl">${anzahl}</span>`;
+    knopf.innerHTML = `${k}<span class="filter-reiter__anzahl">${anzahl}</span>`;
     reiter.append(knopf);
   });
 
@@ -389,20 +152,19 @@ async function projektListe() {
     kategorie === "Alles" ? url.searchParams.delete("kategorie") : url.searchParams.set("kategorie", kategorie);
     history.replaceState(null, "", url);
 
-    const zettel = [...liste.children];
-    const zustand = animiert ? Flip.getState(zettel) : null;
-    zettel.forEach((z) => (z.hidden = kategorie !== "Alles" && z.dataset.kategorie !== kategorie));
-    leer.hidden = zettel.some((z) => !z.hidden);
+    const panels = [...liste.children];
+    const zustand = animiert ? Flip.getState(panels) : null;
+    panels.forEach((z) => (z.hidden = kategorie !== "Alles" && z.dataset.kategorie !== kategorie));
+    leer.hidden = panels.some((z) => !z.hidden);
 
-    // Flip: Karten rutschen an ihren neuen Platz, neue ploppen rein, alte schrumpfen weg
+    // Flip: Panels rutschen an ihren neuen Platz, neue knallen rein, alte schrumpfen weg
     if (zustand) {
       Flip.from(zustand, {
-        duration: 0.6,
+        duration: 0.5,
         ease: "power3.inOut",
-        stagger: 0.03,
         absolute: true,
-        onEnter: (el) => gsap.fromTo(el, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }),
-        onLeave: (el) => gsap.to(el, { opacity: 0, scale: 0.6, duration: 0.3 }),
+        onEnter: (el) => gsap.fromTo(el, { opacity: 0, scale: 0.5, rotation: -8 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.45, ease: "back.out(2.5)" }),
+        onLeave: (el) => gsap.to(el, { opacity: 0, scale: 0.5, duration: 0.25 }),
       });
     }
   }
@@ -416,8 +178,8 @@ async function projektDetail() {
   const seite = document.querySelector(".projekt");
 
   if (index < 0) {
-    seite.querySelector(".projekt__titel").textContent = "Hoppla, das gibt’s nicht";
-    seite.querySelector(".projekt__text").innerHTML = '<p>Dieses Projekt ist nicht (mehr) im Heft. <a href="projekte.html">Zurück zum Zeug</a></p>';
+    seite.querySelector(".projekt__titel").textContent = "Hoppla!";
+    seite.querySelector(".projekt__text").innerHTML = '<p>Diese Ausgabe gibt’s nicht (mehr). <a href="projekte.html">Zurück zu allem Zeug</a></p>';
     seite.querySelector(".projekt__hauptbild").hidden = true;
     seite.querySelector(".naechstes").hidden = true;
     return;
@@ -436,13 +198,9 @@ async function projektDetail() {
     .join("");
 
   // Hauptbild oder Video
-  const haupt = seite.querySelector(".projekt__hauptbild");
-  haupt.insertAdjacentHTML(
-    "beforeend",
-    p.video
-      ? `<video src="${p.video}" poster="${p.bild}" controls loop muted playsinline></video>`
-      : `<img src="${p.bild}" alt="${sicher(p.titel)}">`
-  );
+  seite.querySelector(".projekt__hauptbild").innerHTML = p.video
+    ? `<video src="${p.video}" poster="${p.bild}" controls loop muted playsinline></video>`
+    : `<img src="${p.bild}" alt="${sicher(p.titel)}">`;
 
   seite.querySelector(".projekt__text").innerHTML = (p.beschreibung || "")
     .split("\n")
@@ -451,13 +209,7 @@ async function projektDetail() {
     .join("");
 
   const galerie = (bilder) =>
-    bilder
-      .map((src, i) => `
-        <figure class="eingeklebt" style="--r: ${i % 2 ? 2 : -2}deg">
-          <img class="klebeband" src="assets/img/deko/klebeband-${(i % 3) + 1}.png" alt="">
-          <img src="${src}" alt="" loading="lazy">
-        </figure>`)
-      .join("");
+    bilder.map((src) => `<figure class="panel"><img src="${src}" alt="" loading="lazy"></figure>`).join("");
 
   seite.querySelector(".projekt > .projekt__galerie").innerHTML = galerie(p.bilder || []);
   if (p.skizzen?.length) {
@@ -472,12 +224,50 @@ async function projektDetail() {
   link.querySelector(".naechstes__titel").textContent = naechstes.titel;
 }
 
+// ---------- Panels knallen beim Scrollen rein ----------
+function reinknallen() {
+  if (!window.ScrollTrigger) return;
+  gsap.registerPlugin(ScrollTrigger);
+  // nur Elemente im Heft, nicht auf dem Cover
+  document.querySelectorAll(".seite .panel:not(.splash), .seite .titel, .seite .blase:not(.splash .blase), .socials--gross a").forEach((el, i) => {
+    gsap.from(el, {
+      scale: 0.85,
+      rotation: i % 2 ? 3 : -3,
+      opacity: 0,
+      duration: 0.5,
+      ease: "back.out(2)",
+      clearProps: "transform,opacity",   // danach gelten wieder die Hover-Effekte aus dem CSS
+      scrollTrigger: { trigger: el, start: "top 90%", once: true },
+    });
+  });
+  // Positionen neu berechnen: was beim Laden schon im Bild ist, knallt sofort rein
+  ScrollTrigger.refresh();
+}
+
+// ---------- Soundwörter und Doodles knallen auf ----------
+// Über die Position im Fenster (nicht IntersectionObserver), weil die
+// Elemente vorher auf Grösse 0 stehen.
+function knallen() {
+  const offen = new Set(document.querySelectorAll(".knallt"));
+  function pruefen() {
+    offen.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight * 0.85 && r.bottom > -200) {
+        el.classList.add("ist-da");
+        offen.delete(el);
+      }
+    });
+    if (!offen.size) removeEventListener("scroll", pruefen);
+  }
+  addEventListener("scroll", pruefen, { passive: true });
+  pruefen();
+}
+
 // ---------- Winkende Figur ----------
 // Tauscht im <img> die 6 Hallo-Frames durch. Das erste Frame ist sofort
 // sichtbar (steht im HTML), die anderen werden im Hintergrund vorgeladen.
 function winkFigur(img) {
-  const ordner = "assets/img/figuren/hallo";
-  const quellen = [1, 2, 3, 4, 5, 6].map((n) => `${ordner}/${String(n).padStart(3, "0")}.png`);
+  const quellen = [1, 2, 3, 4, 5, 6].map((n) => `assets/img/figuren/hallo/${String(n).padStart(3, "0")}.png`);
   quellen.forEach((src) => (new Image().src = src));
 
   let timer = null;
@@ -493,7 +283,6 @@ function winkFigur(img) {
       i = 0;
       img.src = quellen[0];
     },
-    // ein paar Mal winken und wieder aufhören
     winken(dauer = 2000) {
       figur.start();
       setTimeout(figur.stopp, dauer);
@@ -502,30 +291,38 @@ function winkFigur(img) {
   return figur;
 }
 
-function ichFigur() {
-  const img = document.querySelector(".ich__figur");
-  const figur = winkFigur(img);
-  img.addEventListener("pointerenter", figur.start);
-  img.addEventListener("pointerleave", figur.stopp);
-  img.addEventListener("click", () => figur.winken(1500));   // Handy: antippen
-
-  // Winkt von selbst, sobald man zum ersten Mal hinscrollt
-  new IntersectionObserver(([e], beobachter) => {
-    if (!e.isIntersecting) return;
-    figur.winken(2200);
-    beobachter.disconnect();
-  }, { threshold: 0.6 }).observe(img);
+// Alle winkenden Figuren: Hover, Antippen und einmal von selbst beim Hinscrollen
+function halloFiguren() {
+  document.querySelectorAll(".hallo-figur").forEach((img) => {
+    const figur = winkFigur(img);
+    img.addEventListener("pointerenter", figur.start);
+    img.addEventListener("pointerleave", figur.stopp);
+    img.addEventListener("click", () => figur.winken(1500));
+    new IntersectionObserver(([e], beobachter) => {
+      if (!e.isIntersecting) return;
+      setTimeout(() => figur.winken(2200), 600);
+      beobachter.disconnect();
+    }, { threshold: 0.6 }).observe(img);
+  });
 }
 
-// ---------- Mail-Adresse ----------
-// Im HTML steht die Adresse nur zerlegt (data-name, data-domain), damit
-// Spam-Bots sie nicht einfach auslesen. Hier wird der echte Link gebaut.
-function mailLink() {
-  document.querySelectorAll(".post__mail").forEach((link) => {
-    const adresse = `${link.dataset.name}@${link.dataset.domain}`;
-    link.href = `mailto:${adresse}`;
-    link.textContent = adresse;
-  });
+// ---------- Aktive Register-Lasche ----------
+// Die Lasche des Abschnitts, der gerade zu sehen ist, steht weiter heraus.
+function aktiveLasche() {
+  const laschen = [...document.querySelectorAll(".lasche")];
+  const idVon = (l) => l.dataset.abschnitt || l.getAttribute("href").replace("#", "");
+  const abschnitte = laschen.map((l) => document.getElementById(idVon(l)));
+
+  // Aktiv ist der letzte Abschnitt, dessen Anfang schon über der Bildschirmmitte liegt
+  function aktualisieren() {
+    let aktiv = abschnitte[0];
+    abschnitte.forEach((a) => {
+      if (a && a.getBoundingClientRect().top < innerHeight / 2) aktiv = a;
+    });
+    laschen.forEach((l) => l.classList.toggle("ist-aktiv", idVon(l) === aktiv.id));
+  }
+  addEventListener("scroll", aktualisieren, { passive: true });
+  aktualisieren();
 }
 
 // ---------- Tusche-Spur am Mauszeiger ----------
@@ -579,7 +376,7 @@ function tuscheSpur() {
       const a = punkte[i - 1], b = punkte[i];
       if (!a || !b) continue;
       const alter = (jetzt - b.t) / LEBENSDAUER;
-      ctx.strokeStyle = `rgba(26, 26, 26, ${0.55 * (1 - alter)})`;
+      ctx.strokeStyle = `rgba(20, 20, 20, ${0.6 * (1 - alter)})`;
       ctx.lineWidth = b.breite * (1 - alter * 0.6);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
@@ -594,79 +391,22 @@ function tuscheSpur() {
   }
 }
 
-// ---------- Kritzeleien zeichnen sich selbst ----------
-// Unterstreichungen der Notizen und Randkritzel werden gezeichnet,
-// sobald sie ins Bild kommen.
-function kritzeln() {
-  // Bewusst über die Position im Fenster und nicht mit IntersectionObserver:
-  // die Randkritzel sind per clip-path unsichtbar und würden sonst nie "gesehen".
-  const offen = new Set(document.querySelectorAll(".notiz, .randkritzel"));
-  function pruefen() {
-    offen.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.top < innerHeight * 0.85 && r.bottom > 0) {
-        el.classList.add("ist-gezeichnet");
-        offen.delete(el);
-      }
-    });
-    if (!offen.size) removeEventListener("scroll", pruefen);
-  }
-  addEventListener("scroll", pruefen, { passive: true });
-  pruefen();
-}
-
-// ---------- Bilder werden hingeklebt ----------
-// Beim Scrollen fallen Bilder leicht schräg aufs Papier, dann klatscht das Klebeband drauf.
-function hinkleben() {
-  gsap.registerPlugin(ScrollTrigger);
-  document.querySelectorAll(".foto, .zettel, .eingeklebt:not(.zettel__bild)").forEach((el) => {
-    const band = el.querySelectorAll(".klebeband, .foto__klebeband");
-    gsap.timeline({ scrollTrigger: { trigger: el, start: "top 88%", once: true } })
-      .from(el, { y: -50, rotation: 9, scale: 1.08, opacity: 0, duration: 0.6, ease: "back.out(1.4)" })
-      .from(band, { scale: 1.8, opacity: 0, duration: 0.25, ease: "power4.in" }, "-=0.1");
-  });
-}
-
-// ---------- Fehlerseite: Animation in Endlosschleife ----------
-async function fehlerKino() {
-  const canvas = document.querySelector(".fehlerseite__kino");
-  const ctx = canvas.getContext("2d");
-  const frames = await ladeFrames(canvas.dataset.frames, Number(canvas.dataset.anzahl));
-  canvas.width = frames[0].naturalWidth;
-  canvas.height = frames[0].naturalHeight;
-  let i = 0;
-  setInterval(() => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(frames[i], 0, 0);
-    i = (i + 1) % frames.length;
-  }, 1000 / Number(canvas.dataset.fps));
-}
-
 // ---------- Start ----------
-lineBoil();
-kritzeln();
 tuscheSpur();
-if (document.querySelector(".fehlerseite__kino")) fehlerKino();
+knallen();
 
-if (document.querySelector(".schriftzug")) {
-  waescheleine();
-  daumenkinos();
-  aktiveLasche();
+if (document.querySelector(".splash")) {
   intro();
-  ichFigur();
-  mailLink();
-  hinkleben();
-  // Sprung auf einen Abschnitt (z. B. index.html#post): erst springen,
-  // wenn ScrollTrigger die Daumenkinos fertig eingerichtet hat
+  aktiveLasche();
+  halloFiguren();
+  highlights().then(reinknallen);
+  // Sprung auf einen Abschnitt (z. B. index.html#post): nach dem Laden nochmal hinspringen
   if (location.hash) {
-    addEventListener("load", () => {
-      ScrollTrigger.refresh();
-      document.querySelector(location.hash)?.scrollIntoView({ behavior: "instant" });
-    });
+    addEventListener("load", () => document.querySelector(location.hash)?.scrollIntoView({ behavior: "instant" }));
   }
 }
 if (document.querySelector(".zeug__liste")) {
   gsap.registerPlugin(Flip);
-  projektListe().then(hinkleben);
+  projektListe().then(reinknallen);
 }
-if (document.querySelector(".projekt")) projektDetail().then(hinkleben);
+if (document.querySelector(".projekt")) projektDetail().then(reinknallen);
