@@ -27,7 +27,7 @@
   --linie: #c9d6e3;          /* Heftlinien */
   --zeile: 2rem;             /* Abstand der Heftlinien = Zeilenhöhe */
   --rand: clamp(3rem, 8vw, 7rem);   /* Position des roten Randstrichs */
-  --register-breite: 7.5rem;
+  --register-breite: 8.5rem;
 
   --schrift-hand: "Marker", "Comic Sans MS", cursive;
   --schrift-text: "Karla", system-ui, sans-serif;
@@ -48,7 +48,8 @@ body {
   line-height: var(--zeile);
 }
 
-img { max-width: 100%; display: block; }
+/* height: auto, damit Bilder mit width/height im HTML beim Verkleinern nicht verzerrt werden */
+img { max-width: 100%; height: auto; display: block; }
 
 .sr-only {
   position: absolute;
@@ -64,6 +65,7 @@ img { max-width: 100%; display: block; }
 
 .seite {
   position: relative;
+  z-index: 2;                  /* liegt über den Register-Laschen: die stecken zwischen den Seiten */
   margin-right: var(--register-breite);
   min-height: 100vh;
   padding-left: calc(var(--rand) + 2rem);
@@ -99,40 +101,50 @@ img { max-width: 100%; display: block; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.75rem;
-  z-index: 10;
+  gap: 0.6rem;
+  z-index: 1;                  /* unter der obersten Seite */
 }
 
+/* Jede Lasche klebt an einer anderen Seite im Buch: Der Anfang steckt
+   zwischen den Seiten, nur das Ende schaut rechts heraus. */
 .lasche {
   --farbe: #f6f1e4;
+  --tiefe: 0rem;               /* wie weit die Lasche im Buch steckt */
   position: relative;
   display: block;
-  width: calc(var(--register-breite) + 1rem);
-  margin-left: -1rem;          /* steckt ein Stück unter der Seite */
-  padding: 0.9rem 1rem 0.9rem 1.75rem;
-  background: var(--farbe);
+  width: calc(var(--register-breite) + 2.5rem);
+  margin-left: -2.5rem;        /* dieser Teil liegt unter der Seite */
+  /* Text beginnt erst rechts vom Seitenrand (2.5rem unter der Seite + 1.1rem Versatz + Tiefe) */
+  padding: 0.85rem 0.8rem 0.85rem calc(4.3rem + var(--tiefe));
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.14), transparent 1.4rem) no-repeat,   /* Schatten der Seite darüber */
+    var(--farbe);
   border: 2px solid var(--tusche);
   border-left: none;
-  border-radius: 0 14px 18px 0 / 0 22px 14px 0;
+  border-radius: 0 12px 16px 0 / 0 18px 12px 0;
+  box-shadow: 3px 3px 0 rgb(0 0 0 / 0.08);
   color: var(--tusche);
   font-family: var(--schrift-hand);
   font-size: 1.15rem;
   text-decoration: none;
-  transform: translateX(-0.75rem) rotate(var(--kipp, 0deg));
+  transform: translateX(calc(-1.1rem - var(--tiefe))) rotate(var(--kipp, 0deg));
   /* nur transform animieren: eine Farb-Animation unter dem SVG-Filter wird in Chrome nicht neu gezeichnet */
   transition: transform 0.35s cubic-bezier(.3, 1.6, .5, 1);
   filter: url(#boil-0);
 }
-.lasche:nth-child(1) { --farbe: #fbe3df; --kipp: -1.5deg; }
-.lasche:nth-child(2) { --farbe: #fff6c8; --kipp: 1deg; }
-.lasche:nth-child(3) { --farbe: #dff0e4; --kipp: -0.5deg; }
-.lasche:nth-child(4) { --farbe: #e2ebf7; --kipp: 1.5deg; }
+.lasche:nth-child(1) { --farbe: #fbe3df; --kipp: -1deg;   --tiefe: 0rem; }
+.lasche:nth-child(2) { --farbe: #fff6c8; --kipp: 0.8deg;  --tiefe: 0.35rem; }
+.lasche:nth-child(3) { --farbe: #dff0e4; --kipp: -0.4deg; --tiefe: 0.15rem; }
+.lasche:nth-child(4) { --farbe: #e2ebf7; --kipp: 1deg;    --tiefe: 0.5rem; }
 
+/* Beim Hover wird die Lasche ein Stück aus dem Buch gezogen */
 .lasche:hover,
-.lasche:focus-visible { transform: translateX(0) rotate(0deg); }
+.lasche:focus-visible { transform: translateX(-0.2rem) rotate(0deg); }
 
 .lasche.ist-aktiv {
-  background: var(--rot);
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.2), transparent 1.4rem) no-repeat,
+    var(--rot);
   color: var(--papier);
   transform: translateX(0) rotate(0deg);
 }
@@ -267,16 +279,6 @@ html.js .randkritzel.ist-gezeichnet { clip-path: inset(0 0 0 0); }
   margin: var(--zeile) 0 0;
   font-size: 1.25rem;
   opacity: 0;              /* wird nach dem Schriftzug eingeblendet */
-}
-
-.doodle {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--w);
-  transform: rotate(var(--r));
-  filter: url(#boil-0);
-  opacity: 0;
 }
 
 .scroll-hinweis {
@@ -642,30 +644,6 @@ html.mit-cover body { overflow: hidden; }
   pointer-events: none;     /* Klicks gehen durch */
 }
 
-/* ---------- Kritzel-Übergang ---------- */
-
-.uebergang {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 100;
-  pointer-events: none;
-  visibility: hidden;
-}
-.uebergang path {
-  fill: none;
-  stroke: var(--rot);
-  stroke-width: 22;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-html.kommt-an .uebergang,
-html.geht-weg .uebergang { visibility: visible; pointer-events: auto; }
-html.kommt-an .uebergang path { stroke-dashoffset: 0; }
-
 /* ---------- Eingeklebte Bilder (Klebeband oben) ---------- */
 
 .eingeklebt {
@@ -831,16 +809,21 @@ html.kommt-an .uebergang path { stroke-dashoffset: 0; }
     gap: 0.25rem;
     background: var(--papier);
     border-top: 2px solid var(--tusche);
+    z-index: 10;               /* auf dem Handy als Leiste über allem */
   }
+  .seite { z-index: auto; }
   .lasche {
     width: auto;
     margin: 0;
     padding: 0.5rem 0.9rem;
+    background: var(--farbe);
     border: 2px solid var(--tusche);
     border-top: none;
     border-radius: 0 0 14px 18px;
+    box-shadow: none;
     transform: rotate(var(--kipp, 0deg));
   }
+  .lasche.ist-aktiv { background: var(--rot); }
 
   .ich { grid-template-columns: 1fr; grid-template-areas: "titel" "foto" "text" "figur"; }
   .ich__figur { width: 140px; }

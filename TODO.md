@@ -42,7 +42,7 @@
 - [x] Daumenkinos: Nase (Startseite) und Glas (vor Kontakt)
 - [x] Über mich mit Foto und winkender Figur
 - [x] Kontakt: Mail-Link (mit Spamschutz) + Instagram + LinkedIn
-- [x] Projekte-Seite mit Filter, Projekt-Detailseite, Kritzel-Übergang
+- [x] Projekte-Seite mit Filter, Projekt-Detailseite
 - [x] Hinkleben beim Scrollen, Randkritzel, gezeichnete Unterstreichungen
 - [x] Tusche-Spur am Mauszeiger
 - [x] 404-Seite mit Kacke-Animation
@@ -52,4 +52,6 @@
 - Kontaktformular (ersetzt durch Mail-Link)
 - Papierschnipsel mit Tiefe, Skizzenstapel zum Wegwerfen
 - Bleistift als Mauszeiger
+- Roter Kritzel-Übergang zwischen den Seiten
+- Doodles rund um den Namen auf der Startseite
 - Geräusche und englische Version (vorerst)

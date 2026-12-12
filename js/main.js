@@ -94,12 +94,6 @@ async function intro() {
   await schriftzug();
 
   gsap.to(".vorne__untertitel", { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" });
-  // Doodles "ploppen" nacheinander aufs Papier
-  gsap.fromTo(
-    ".vorne .doodle",
-    { opacity: 0, scale: 0.4 },
-    { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(3)", stagger: 0.12, delay: 0.2 }
-  );
   gsap.to(".scroll-hinweis", { opacity: 1, duration: 0.6, delay: 0.8 });
 }
 
@@ -478,51 +472,6 @@ async function projektDetail() {
   link.querySelector(".naechstes__titel").textContent = naechstes.titel;
 }
 
-// ---------- Kritzel-Übergang ----------
-// Beim Wechsel auf eine andere Seite malt ein roter Kritzelstrich den
-// Bildschirm voll. Die neue Seite startet zugekritzelt und wird wieder frei.
-function uebergaenge() {
-  const pfad = document.querySelector(".uebergang path");
-
-  // Ankommen: Kritzel wegwischen
-  if (document.documentElement.classList.contains("kommt-an")) {
-    sessionStorage.removeItem("uebergang");
-    const frei = () => document.documentElement.classList.remove("kommt-an");
-    gsap.fromTo(pfad, { strokeDashoffset: 0 }, { strokeDashoffset: -1, duration: 0.7, ease: "power2.inOut", delay: 0.1, onComplete: frei });
-    setTimeout(frei, 1500);   // Sicherheitsnetz wie oben
-  }
-
-  document.addEventListener("click", (e) => {
-    const link = e.target.closest("a");
-    if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    const ziel = new URL(link.href, location);
-    // nur interne Links auf eine andere Seite (Sprünge auf derselben Seite scrollen normal)
-    if (ziel.origin !== location.origin || link.target === "_blank") return;
-    if (ziel.pathname === location.pathname && ziel.search === location.search) return;
-
-    e.preventDefault();
-    document.documentElement.classList.add("geht-weg");
-    let weg = false;
-    const los = () => {
-      if (weg) return;
-      weg = true;
-      try { sessionStorage.setItem("uebergang", "1"); } catch (_) {}
-      location.href = ziel.href;
-    };
-    gsap.fromTo(pfad, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: "power2.in", onComplete: los });
-    // Sicherheitsnetz: falls der Browser Animationen pausiert (z. B. Tab im Hintergrund)
-    setTimeout(los, 1000);
-  });
-
-  // Zurück-Knopf des Browsers: Seite aus dem Cache nicht zugekritzelt lassen
-  addEventListener("pageshow", (e) => {
-    if (e.persisted) {
-      document.documentElement.classList.remove("geht-weg", "kommt-an");
-      gsap.set(pfad, { strokeDashoffset: 1 });
-    }
-  });
-}
-
 // ---------- Winkende Figur ----------
 // Tauscht im <img> die 6 Hallo-Frames durch. Das erste Frame ist sofort
 // sichtbar (steht im HTML), die anderen werden im Hintergrund vorgeladen.
@@ -695,7 +644,6 @@ async function fehlerKino() {
 
 // ---------- Start ----------
 lineBoil();
-uebergaenge();
 kritzeln();
 tuscheSpur();
 if (document.querySelector(".fehlerseite__kino")) fehlerKino();
