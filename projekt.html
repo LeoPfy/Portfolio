@@ -24,7 +24,8 @@
     <a class="lasche" href="post.html">Post</a>
   </nav>
 
-  <main class="seite">
+  <div class="seite">   <!-- das Blatt: Inhalt und Fuss liegen beide drauf -->
+  <main>
     <!-- Der Inhalt wird aus data/projekte.json gefüllt (projekt.html?p=slug) -->
     <article class="abschnitt projekt">
       <a class="zurueck" href="projekte.html">
@@ -36,6 +37,11 @@
         <h1 class="notiz projekt__titel"></h1>
       <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-baum.png'); mask-image: url('assets/img/deko/doodle-baum.png'); --format: 175 / 260; --x: auto; right: 6%; --y: 2rem; --w: 46px; --r: 6deg"></span>
       <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-dreieck.png'); mask-image: url('assets/img/deko/doodle-dreieck.png'); --format: 260 / 211; --x: auto; right: 14%; --y: 6rem; --w: 40px; --r: -16deg"></span>
+      <i class="am-rand" data-k="stern" style="--y: 15rem; --w: 38px; --r: 10deg"></i>
+      <i class="am-rand" data-k="blume" data-farbe="schwarz" style="--y: 32rem; --w: 50px; --r: -12deg"></i>
+      <i class="am-rand" data-k="blitz" style="--y: 52rem; --w: 24px; --r: 20deg"></i>
+      <i data-k="krone" data-farbe="schwarz" style="--x: 42%; --y: 1.5rem; --w: 96px; --r: -6deg"></i>
+      <i data-k="kirschen" style="--x: 60%; --y: 9rem; --w: 26px; --r: 12deg"></i>
         <p class="projekt__notiz"></p>
         <dl class="projekt__infos"></dl>
       </header>
@@ -72,7 +78,12 @@
       </div>
       <p class="fuss__klein">© 2026 Leo Pfyl</p>
     </div>
+    <i data-k="skateboard" data-farbe="schwarz" style="--x: 4%; --y: 3rem; --w: 120px; --r: -14deg"></i>
+    <i data-k="stern" style="--x: 22%; --y: 1.5rem; --w: 26px; --r: 12deg"></i>
+    <i data-k="blume" style="--x: 34%; --y: 5rem; --w: 64px; --r: -6deg"></i>
+    <i data-k="flasche" data-farbe="schwarz" style="--x: 24%; --y: 7.5rem; --w: 22px; --r: 18deg"></i>
   </footer>
+  </div>
 
   <script src="js/vendor/gsap.min.js"></script>
   <script src="js/vendor/ScrollTrigger.min.js"></script>

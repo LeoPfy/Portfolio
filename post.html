@@ -24,7 +24,8 @@
     <a class="lasche ist-aktiv" href="post.html" aria-current="page">Post</a>
   </nav>
 
-  <main class="seite">
+  <div class="seite">   <!-- das Blatt: Inhalt und Fuss liegen beide drauf -->
+  <main>
     <!-- Daumenkino: die Nase führt zum Kontakt.
          data-von / data-bis: zwischen welchem Fortschritt (0 bis 1) eine Notiz zu sehen ist -->
     <section class="daumenkino" data-frames="assets/img/daumenkino/glas" data-anzahl="75" data-strecke="200">
@@ -43,6 +44,10 @@
       <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-auge.png'); mask-image: url('assets/img/deko/doodle-auge.png'); --format: 260 / 168; --x: auto; right: 10%; --y: 2.5rem; --w: 64px; --r: 6deg"></span>
       <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-blitz.png'); mask-image: url('assets/img/deko/doodle-blitz.png'); --format: 130 / 260; --x: auto; right: 30%; --y: auto; bottom: 4rem; --w: 32px; --r: 18deg"></span>
       <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-stern.png'); mask-image: url('assets/img/deko/doodle-stern.png'); --format: 242 / 260; --x: 55%; --y: 7rem; --w: 34px; --r: -14deg"></span>
+      <i class="am-rand" data-k="rakete" style="--y: 4rem; --w: 36px; --r: -14deg"></i>
+      <i class="am-rand" data-k="kirschen" data-farbe="schwarz" style="--y: 16rem; --w: 46px; --r: 8deg"></i>
+      <i data-k="krone" style="--x: auto; right: 8%; --y: auto; bottom: 1.5rem; --w: 120px; --r: -8deg"></i>
+      <i data-k="dreieck" data-farbe="schwarz" style="--x: 45%; --y: auto; bottom: 1rem; --w: 22px; --r: 24deg"></i>
 
       <p class="post__text">Ein Auftrag, eine Idee oder einfach Hallo? Schreib mir auf Instagram oder LinkedIn:</p>
 
@@ -59,7 +64,12 @@
       <p>Diese Seite wurde von Hand gezeichnet.</p>
       <p class="fuss__klein">© 2026 Leo Pfyl</p>
     </div>
+    <i data-k="skateboard" data-farbe="schwarz" style="--x: 4%; --y: 3rem; --w: 120px; --r: -14deg"></i>
+    <i data-k="stern" style="--x: 22%; --y: 1.5rem; --w: 26px; --r: 12deg"></i>
+    <i data-k="blume" style="--x: 34%; --y: 5rem; --w: 64px; --r: -6deg"></i>
+    <i data-k="flasche" data-farbe="schwarz" style="--x: 24%; --y: 7.5rem; --w: 22px; --r: 18deg"></i>
   </footer>
+  </div>
 
   <script src="js/vendor/gsap.min.js"></script>
   <script src="js/vendor/ScrollTrigger.min.js"></script>

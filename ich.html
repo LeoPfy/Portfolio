@@ -24,12 +24,18 @@
     <a class="lasche" href="post.html">Post</a>
   </nav>
 
-  <main class="seite">
+  <div class="seite">   <!-- das Blatt: Inhalt und Fuss liegen beide drauf -->
+  <main>
     <section class="abschnitt ich">
       <h1 class="notiz">Das bin ich (in echt)</h1>
       <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-stern.png'); mask-image: url('assets/img/deko/doodle-stern.png'); --format: 242 / 260; --x: 25rem; --y: 2.5rem; --w: 46px; --r: 12deg"></span>
       <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-brille.png'); mask-image: url('assets/img/deko/doodle-brille.png'); --format: 260 / 133; --x: auto; right: 6%; --y: 3rem; --w: 70px; --r: -8deg"></span>
       <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-blume.png'); mask-image: url('assets/img/deko/doodle-blume.png'); --format: 260 / 227; --x: -0.5rem; --y: auto; bottom: 2rem; --w: 58px; --r: 12deg"></span>
+      <i class="am-rand" data-k="krone" data-farbe="schwarz" style="--y: 6rem; --w: 48px; --r: -12deg"></i>
+      <i class="am-rand" data-k="blitz" style="--y: 22rem; --w: 28px; --r: 16deg"></i>
+      <i data-k="skateboard" style="--x: auto; right: 24%; --y: 1rem; --w: 46px; --r: -20deg"></i>
+      <i data-k="fernseher" data-farbe="schwarz" style="--x: 44%; --y: auto; bottom: 0.5rem; --w: 92px; --r: 6deg"></i>
+      <i data-k="stern" style="--x: 62%; --y: auto; bottom: 6rem; --w: 20px; --r: -8deg"></i>
 
       <figure class="foto">
         <img src="assets/img/foto/leo.jpg" alt="Foto von Leo Pfyl" width="900" height="960">
@@ -58,7 +64,12 @@
       </div>
       <p class="fuss__klein">© 2026 Leo Pfyl</p>
     </div>
+    <i data-k="skateboard" data-farbe="schwarz" style="--x: 4%; --y: 3rem; --w: 120px; --r: -14deg"></i>
+    <i data-k="stern" style="--x: 22%; --y: 1.5rem; --w: 26px; --r: 12deg"></i>
+    <i data-k="blume" style="--x: 34%; --y: 5rem; --w: 64px; --r: -6deg"></i>
+    <i data-k="flasche" data-farbe="schwarz" style="--x: 24%; --y: 7.5rem; --w: 22px; --r: 18deg"></i>
   </footer>
+  </div>
 
   <script src="js/vendor/gsap.min.js"></script>
   <script src="js/vendor/ScrollTrigger.min.js"></script>

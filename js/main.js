@@ -369,18 +369,36 @@ function winkFigur(img) {
 }
 
 function ichFigur() {
-  const img = document.querySelector(".ich__figur");
-  const figur = winkFigur(img);
-  img.addEventListener("pointerenter", figur.start);
-  img.addEventListener("pointerleave", figur.stopp);
-  img.addEventListener("click", () => figur.winken(1500));   // Handy: antippen
+  // winkt die ganze Zeit
+  winkFigur(document.querySelector(".ich__figur")).start();
+}
 
-  // Winkt von selbst, sobald man zum ersten Mal hinscrollt
-  new IntersectionObserver(([e], beobachter) => {
-    if (!e.isIntersecting) return;
-    figur.winken(2200);
-    beobachter.disconnect();
-  }, { threshold: 0.6 }).observe(img);
+// ---------- Kritzeleien ----------
+// Im HTML reicht <i data-k="stern" style="--x: ..; --y: ..; --w: ..; --r: .."></i>.
+// Hier kommen Bild, Seitenverhältnis und Farbe dazu. data-farbe="schwarz" macht sie schwarz,
+// die Klasse "am-rand" setzt sie links neben den roten Randstrich.
+const KRITZEL_FORMAT = {
+  "doodle-auge": "260 / 168", "doodle-baum": "175 / 260", "doodle-blitz": "130 / 260", "doodle-blume": "260 / 227",
+  "doodle-brille": "260 / 133", "doodle-dreieck": "260 / 211", "doodle-fernseher": "260 / 253", "doodle-flasche": "142 / 260",
+  "doodle-kirschen": "260 / 232", "doodle-krone": "260 / 173", "doodle-rakete": "118 / 260", "doodle-skateboard": "260 / 241",
+  "doodle-stern": "242 / 260", "pfeil-block": "494 / 520", "pfeil-dick": "407 / 520", "pfeil-einfach": "360 / 520",
+  "pfeil-feder": "446 / 520", "pfeil-kringel-1": "511 / 520", "pfeil-kringel-2": "411 / 520",
+  "kreis-kurz": "520 / 222", "kreis-lang": "520 / 196",
+};
+function kritzelVorbereiten() {
+  const skript = document.querySelector('script[src*="main.js"]');
+  const basis = skript.src.replace(/js\/main\.js.*$/, "");
+  document.querySelectorAll("[data-k]").forEach((el) => {
+    const k = el.dataset.k;
+    const datei = /^(pfeil|kreis)/.test(k) ? k : "doodle-" + k;
+    const bild = `url("${basis}assets/img/deko/${datei}.png")`;
+    el.classList.add("randkritzel");
+    if (el.dataset.farbe === "schwarz") el.classList.add("randkritzel--schwarz");
+    el.style.webkitMaskImage = bild;
+    el.style.maskImage = bild;
+    el.style.setProperty("--format", KRITZEL_FORMAT[datei]);
+    el.setAttribute("aria-hidden", "true");
+  });
 }
 
 // ---------- Tusche-Spur am Mauszeiger ----------
@@ -512,6 +530,7 @@ function seitenStapel() {
 }
 
 seitenStapel();
+kritzelVorbereiten();
 lineBoil();
 kritzeln();
 tuscheSpur();

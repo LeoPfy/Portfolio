@@ -26,3 +26,6 @@ zeichnungen/
 
 # Lokale Einstellungen von Claude
 .claude/
+
+# Dokumentation nur lokal (nicht auf GitHub)
+doku/

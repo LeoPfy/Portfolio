@@ -25,13 +25,20 @@
     <a class="lasche" href="post.html">Post</a>
   </nav>
 
-  <main class="seite">
+  <div class="seite">   <!-- das Blatt: Inhalt und Fuss liegen beide drauf -->
+  <main>
     <section class="abschnitt zeug">
       <h1 class="notiz">Alles, was ich gekritzelt hab</h1>
       <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-krone.png'); mask-image: url('assets/img/deko/doodle-krone.png'); --format: 260 / 173; --x: -1.5rem; --y: 1.4rem; --w: 56px; --r: -18deg"></span>
       <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-skateboard.png'); mask-image: url('assets/img/deko/doodle-skateboard.png'); --format: 260 / 241; --x: auto; right: 6%; --y: 1.5rem; --w: 72px; --r: -12deg"></span>
       <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-fernseher.png'); mask-image: url('assets/img/deko/doodle-fernseher.png'); --format: 260 / 253; --x: auto; right: 22%; --y: 4.5rem; --w: 46px; --r: 8deg"></span>
       <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-flasche.png'); mask-image: url('assets/img/deko/doodle-flasche.png'); --format: 142 / 260; --x: 60%; --y: 1rem; --w: 30px; --r: 20deg"></span>
+      <i class="am-rand" data-k="rakete" style="--y: 14rem; --w: 30px; --r: 18deg"></i>
+      <i class="am-rand" data-k="kirschen" data-farbe="schwarz" style="--y: 32rem; --w: 56px; --r: -8deg"></i>
+      <i class="am-rand" data-k="auge" style="--y: 52rem; --w: 46px; --r: 4deg"></i>
+      <i class="am-rand" data-k="stern" data-farbe="schwarz" style="--y: 70rem; --w: 24px; --r: -16deg"></i>
+      <i data-k="pfeil-kringel-2" style="--x: 38%; --y: 5.5rem; --w: 52px; --r: -70deg"></i>
+      <i data-k="blume" data-farbe="schwarz" style="--x: 46%; --y: 0.5rem; --w: 22px; --r: 10deg"></i>
 
       <div class="filter-reiter" role="group" aria-label="Nach Kategorie filtern">
         <!-- Die Knöpfe werden aus den Kategorien in data/projekte.json erzeugt -->
@@ -52,7 +59,12 @@
       </div>
       <p class="fuss__klein">© 2026 Leo Pfyl</p>
     </div>
+    <i data-k="skateboard" data-farbe="schwarz" style="--x: 4%; --y: 3rem; --w: 120px; --r: -14deg"></i>
+    <i data-k="stern" style="--x: 22%; --y: 1.5rem; --w: 26px; --r: 12deg"></i>
+    <i data-k="blume" style="--x: 34%; --y: 5rem; --w: 64px; --r: -6deg"></i>
+    <i data-k="flasche" data-farbe="schwarz" style="--x: 24%; --y: 7.5rem; --w: 22px; --r: 18deg"></i>
   </footer>
+  </div>
 
   <script src="js/vendor/gsap.min.js"></script>
   <script src="js/vendor/ScrollTrigger.min.js"></script>

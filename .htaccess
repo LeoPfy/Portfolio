@@ -3,7 +3,7 @@
   Require all denied
 </FilesMatch>
 
-RedirectMatch 404 ^/(tools|zeichnungen|\.git|\.github)(/|$)
+RedirectMatch 404 ^/(tools|zeichnungen|doku|\.git|\.github)(/|$)
 
 # Eigene Fehlerseite
 ErrorDocument 404 /404.html
