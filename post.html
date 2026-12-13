@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Post – Leo Pfyl</title>
+  <meta name="description" content="Hier findest du Leo Pfyl: Instagram und LinkedIn.">
+  <link rel="preload" href="assets/fonts/permanent-marker.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+
+  <svg class="filter" aria-hidden="true">
+    <filter id="boil-0"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <filter id="boil-1"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <filter id="boil-2"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="13"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  </svg>
+
+  <nav class="register" aria-label="Hauptnavigation">
+    <a class="lasche" href="index.html">Vorne</a>
+    <a class="lasche" href="projekte.html">Zeug</a>
+    <a class="lasche" href="ich.html">Ich</a>
+    <a class="lasche ist-aktiv" href="post.html" aria-current="page">Post</a>
+  </nav>
+
+  <main class="seite">
+    <!-- Daumenkino: die Nase führt zum Kontakt.
+         data-von / data-bis: zwischen welchem Fortschritt (0 bis 1) eine Notiz zu sehen ist -->
+    <section class="daumenkino" data-frames="assets/img/daumenkino/glas" data-anzahl="75" data-strecke="200">
+      <div class="daumenkino__buehne">
+        <canvas class="daumenkino__canvas" role="img" aria-label="Animation: Eine Figur schnüffelt und fliegt ihrer Nase hinterher, direkt gegen ein Glas mit einer Blume."></canvas>
+        <p class="daumenkino__notiz ist-sichtbar" data-von="0" data-bis="0.05" style="--x: 50%; --y: 88%; --r: -2deg">runter scrollen ↓</p>
+        <p class="daumenkino__notiz" data-von="0.05" data-bis="0.5" style="--x: 22%; --y: 10%; --r: -5deg">Was riecht da so gut?</p>
+        <p class="daumenkino__notiz ist-gross" data-von="0.6" data-bis="0.82" style="--x: 50%; --y: 12%; --r: 8deg">WUSCH!</p>
+        <p class="daumenkino__notiz" data-von="0.86" data-bis="1.01" style="--x: 60%; --y: 92%; --r: -4deg">Autsch. Schreib mir lieber.</p>
+      </div>
+    </section>
+
+    <section class="abschnitt post">
+      <h1 class="notiz">Hier findest du mich</h1>
+      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/pfeil-dick.png'); mask-image: url('assets/img/deko/pfeil-dick.png'); --format: 407 / 520; --x: 25rem; --y: 3rem; --w: 54px; --r: 160deg"></span>
+      <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-auge.png'); mask-image: url('assets/img/deko/doodle-auge.png'); --format: 260 / 168; --x: auto; right: 10%; --y: 2.5rem; --w: 64px; --r: 6deg"></span>
+      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-blitz.png'); mask-image: url('assets/img/deko/doodle-blitz.png'); --format: 130 / 260; --x: auto; right: 30%; --y: auto; bottom: 4rem; --w: 32px; --r: 18deg"></span>
+      <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-stern.png'); mask-image: url('assets/img/deko/doodle-stern.png'); --format: 242 / 260; --x: 55%; --y: 7rem; --w: 34px; --r: -14deg"></span>
+
+      <p class="post__text">Ein Auftrag, eine Idee oder einfach Hallo? Schreib mir auf Instagram oder LinkedIn:</p>
+
+      <div class="socials socials--gross">
+        <a href="https://www.instagram.com/pfyyl/" target="_blank" rel="noopener"><img src="assets/img/marke/instagram.png" alt="">@pfyyl</a>
+        <a href="https://www.linkedin.com/in/leo-pfyl-09a23332b/" target="_blank" rel="noopener"><img src="assets/img/marke/linkedin.png" alt="">Leo Pfyl</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fuss">
+    <img class="fuss__figur" src="assets/img/figuren/zeichnend.png" alt="Leo sitzt da und zeichnet">
+    <div class="fuss__text">
+      <p>Diese Seite wurde von Hand gezeichnet.</p>
+      <p class="fuss__klein">© 2026 Leo Pfyl</p>
+    </div>
+  </footer>
+
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/vendor/ScrollTrigger.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

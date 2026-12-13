@@ -58,17 +58,5 @@
     "leine": true,
     "beschreibung": "Platzhalter: So sehe ich aus, wenn ich zeichne.",
     "tools": "Procreate"
-  },
-  {
-    "slug": "logo",
-    "titel": "Mein Zeichen",
-    "notiz": "Logo, von Hand",
-    "kategorie": "Plakate",
-    "jahr": 2026,
-    "bild": "assets/img/marke/logo.png",
-    "leine": true,
-    "beschreibung": "Platzhalter: Mein Logo und mein Schriftzug, beide von Hand gezeichnet.",
-    "tools": "Procreate, Illustrator",
-    "auftraggeber": "mich selbst"
   }
 ]

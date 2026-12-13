@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hoppla – Leo Pfyl</title>
+  <meta name="robots" content="noindex">
+  <!-- Absolute Pfade (/…), weil diese Seite unter jeder falschen Adresse erscheinen kann -->
+  <link rel="stylesheet" href="/css/style.css">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+
+  <svg class="filter" aria-hidden="true">
+    <filter id="boil-0"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <filter id="boil-1"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <filter id="boil-2"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="13"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  </svg>
+
+
+  <nav class="register" aria-label="Hauptnavigation">
+    <a class="lasche" href="/index.html">Vorne</a>
+    <a class="lasche" href="/projekte.html">Zeug</a>
+    <a class="lasche" href="/ich.html">Ich</a>
+    <a class="lasche" href="/post.html">Post</a>
+  </nav>
+
+  <main class="seite">
+    <section class="abschnitt fehlerseite">
+      <h1 class="notiz">Hoppla, die Seite gibt’s nicht.</h1>
+      <p>Entweder hat sich jemand vertippt – oder ich zeichne sie gerade noch.</p>
+
+      <!-- Läuft in Endlosschleife: die Figur, der auf den Kopf gemacht wird -->
+      <canvas class="fehlerseite__kino" data-frames="/assets/img/daumenkino/kacke" data-anzahl="70" data-fps="12"
+              role="img" aria-label="Animation: Ein Vogel macht einer Figur auf den Kopf, sie rastet aus und wird immer grösser."></canvas>
+      <p class="fehlerseite__notiz">So fühl ich mich auch gerade.</p>
+
+      <a class="knopf" href="/index.html">Zurück nach vorne</a>
+    </section>
+  </main>
+
+  <footer class="fuss">
+    <img class="fuss__figur" src="/assets/img/figuren/zeichnend.png" alt="Leo sitzt da und zeichnet">
+    <div class="fuss__text">
+      <p>Diese Seite wurde von Hand gezeichnet. Diese hier noch nicht ganz.</p>
+      <p class="fuss__klein">© 2026 Leo Pfyl</p>
+    </div>
+  </footer>
+
+  <script src="/js/vendor/gsap.min.js"></script>
+  <script src="/js/vendor/ScrollTrigger.min.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

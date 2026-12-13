@@ -1,16 +1,10 @@
 /* ==========================================================================
-   Comicheft – Pop-Art im Stil von Roy Lichtenstein
+   Skizzenbuch – Grundgerüst
    ========================================================================== */
 
 @font-face {
-  font-family: "Bangers";
-  src: url("../assets/fonts/bangers.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Comic Neue";
-  src: url("../assets/fonts/comic-neue-700.woff2") format("woff2");
-  font-weight: 700;
+  font-family: "Marker";
+  src: url("../assets/fonts/permanent-marker.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
@@ -27,23 +21,19 @@
 }
 
 :root {
-  /* Druckfarben */
-  --papier: #fbf4e2;         /* leicht vergilbtes Comicpapier */
-  --tusche: #141414;
-  --rot: #e4252a;
-  --gelb: #ffd400;
-  --blau: #1c8fe3;
-  --weiss: #ffffff;
+  --papier: #fdfcf7;
+  --tusche: #1a1a1a;
+  --rot: #e0322b;
+  --linie: #c9d6e3;          /* Heftlinien */
+  --zeile: 2rem;             /* Abstand der Heftlinien = Zeilenhöhe */
+  --rand: clamp(3rem, 8vw, 7rem);   /* Position des roten Randstrichs */
+  --register-breite: 8.5rem;
 
-  --kontur: 3px solid var(--tusche);
-  --schatten: 6px 6px 0 var(--tusche);
-  --schatten-gross: 10px 10px 0 var(--tusche);
+  /* Papier-Textur: mit SVG-Rauschen erzeugt, kein Bild nötig */
+  --papier-korn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0.13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --papier-wolken: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='1400'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.45 0 0 0 0 0.25 0 0 0 0.16 -0.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
 
-  --register-breite: 9.5rem;
-  --abstand: clamp(1.25rem, 4vw, 3rem);
-
-  --schrift-titel: "Bangers", "Impact", sans-serif;
-  --schrift-blase: "Comic Neue", "Comic Sans MS", cursive;
+  --schrift-hand: "Marker", "Comic Sans MS", cursive;
   --schrift-text: "Karla", system-ui, sans-serif;
 }
 
@@ -55,14 +45,11 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
+  background: #e9e4d8;        /* Tisch, auf dem das Skizzenbuch liegt */
   color: var(--tusche);
   font-family: var(--schrift-text);
   font-size: 1.125rem;
-  line-height: 1.6;
-  /* der Tisch, auf dem das Heft liegt: blaue Rasterpunkte */
-  background:
-    radial-gradient(circle, rgb(255 255 255 / 0.18) 22%, transparent 24%) 0 0 / 14px 14px,
-    var(--blau);
+  line-height: var(--zeile);
 }
 
 /* height: auto, damit Bilder mit width/height im HTML beim Verkleinern nicht verzerrt werden */
@@ -76,31 +63,44 @@ img { max-width: 100%; height: auto; display: block; }
   white-space: nowrap;
 }
 
-/* ---------- Das Heft ---------- */
+.filter { position: absolute; width: 0; height: 0; }
+
+/* ---------- Die Seite: liniertes Papier mit rotem Rand ---------- */
 
 .seite {
   position: relative;
-  z-index: 2;                  /* liegt über den Register-Laschen: die stecken im Heft */
+  z-index: 2;                  /* liegt über den Register-Laschen: die stecken zwischen den Seiten */
   margin-right: var(--register-breite);
   min-height: 100vh;
-  padding: 0 var(--abstand);
-  background:
-    radial-gradient(circle, rgb(0 0 0 / 0.035) 25%, transparent 27%) 0 0 / 6px 6px,
-    var(--papier);
-  border-right: var(--kontur);
-  /* ein paar Seiten, die darunter liegen */
+  padding-left: calc(var(--rand) + 2rem);
+  padding-right: 2rem;
+  background-color: var(--papier);
+  /* Ebenen von oben nach unten: roter Rand, Heftlinien, feine Papierfasern,
+     wolkige Flecken (ungleichmässiges Papier), leicht dunklere Ränder */
+  background-image:
+    linear-gradient(90deg, transparent calc(var(--rand) - 1px), var(--rot) calc(var(--rand) - 1px),
+                    var(--rot) calc(var(--rand) + 1px), transparent calc(var(--rand) + 1px)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--zeile) - 1px),
+                              var(--linie) calc(var(--zeile) - 1px) var(--zeile)),
+    var(--papier-korn),
+    var(--papier-wolken),
+    linear-gradient(90deg, rgb(120 100 60 / 0.07), transparent 6%, transparent 94%, rgb(120 100 60 / 0.09));
+  background-size: auto, auto, 240px 240px, 1400px 1400px, auto;
+  /* rechter Rand des Buches: ein paar Seiten, die darunter liegen */
   box-shadow:
-    4px 0 0 var(--papier), 7px 0 0 var(--tusche),
-    10px 0 0 var(--papier), 13px 0 0 var(--tusche),
-    20px 14px 0 rgb(0 0 0 / 0.25);
+    1px 0 0 #e6e1d3,
+    3px 0 0 var(--papier), 4px 0 0 #e1dccd,
+    6px 0 0 var(--papier), 7px 0 0 #dcd6c6,
+    12px 0 24px rgb(0 0 0 / 0.12);
 }
 
 .abschnitt {
   position: relative;
-  padding: calc(var(--abstand) * 2) 0;
+  min-height: 60vh;
+  padding: calc(var(--zeile) * 3) 0;
 }
 
-/* ---------- Register-Laschen: unordentlich ins Heft gesteckt ---------- */
+/* ---------- Register-Laschen ---------- */
 
 .register {
   position: fixed;
@@ -111,306 +111,399 @@ img { max-width: 100%; height: auto; display: block; }
   display: flex;
   flex-direction: column;
   justify-content: center;
+  gap: 0.6rem;
   z-index: 1;                  /* unter der obersten Seite */
 }
 
+/* Jede Lasche klebt an einer anderen Seite im Buch: Der Anfang steckt
+   zwischen den Seiten, nur das Ende schaut rechts heraus. */
 .lasche {
-  --farbe: var(--gelb);
-  --tiefe: 0rem;
-  --kipp: 0deg;
+  --farbe: #f6f1e4;
+  --tiefe: 0rem;               /* wie weit die Lasche im Buch steckt */
   position: relative;
   display: block;
-  width: calc(var(--register-breite) + 2.5rem + var(--breiter, 0rem));
-  margin-left: -2.5rem;        /* dieser Teil steckt im Heft */
-  /* Text beginnt erst rechts vom Heftrand (der Rand ist mit den Seitenkanten gut 1rem breit) */
-  padding: var(--hoch, 0.8rem) 0.6rem var(--hoch, 0.8rem) calc(5rem + var(--tiefe));
-  background: var(--farbe);
-  border: var(--kontur);
+  width: calc(var(--register-breite) + 2.5rem);
+  margin-left: -2.5rem;        /* dieser Teil liegt unter der Seite */
+  /* Text beginnt erst rechts vom Seitenrand (2.5rem unter der Seite + 1.1rem Versatz + Tiefe) */
+  padding: 0.85rem 0.8rem 0.85rem calc(4.3rem + var(--tiefe));
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.14), transparent 1.4rem) no-repeat,   /* Schatten der Seite darüber */
+    var(--farbe);
+  border: 2px solid var(--tusche);
   border-left: none;
-  border-radius: var(--form);
-  box-shadow: 4px 4px 0 var(--tusche);
+  border-radius: 0 12px 16px 0 / 0 18px 12px 0;
+  box-shadow: 3px 3px 0 rgb(0 0 0 / 0.08);
   color: var(--tusche);
-  font-family: var(--schrift-titel);
-  font-size: 1.45rem;
-  letter-spacing: 0.04em;
-  line-height: 1.1;
+  font-family: var(--schrift-hand);
+  font-size: 1.15rem;
   text-decoration: none;
-  transform: translateX(calc(-1rem - var(--tiefe))) rotate(var(--kipp));
-  transition: transform 0.3s cubic-bezier(.3, 1.7, .5, 1);
+  transform: translateX(calc(-1.1rem - var(--tiefe))) rotate(var(--kipp, 0deg));
+  /* nur transform animieren: eine Farb-Animation unter dem SVG-Filter wird in Chrome nicht neu gezeichnet */
+  transition: transform 0.35s cubic-bezier(.3, 1.6, .5, 1);
+  filter: url(#boil-0);
 }
-/* jede Lasche hat ihre eigene Form, Farbe, Schräglage und Tiefe */
-.lasche:nth-child(1) { --farbe: var(--gelb);  --kipp: -5deg;   --tiefe: 0.2rem; --hoch: 0.7rem; --form: 0 18px 6px 0;                margin-top: 0; }
-.lasche:nth-child(2) { --farbe: var(--rot);   --kipp: 3deg;    --tiefe: 1rem;   --hoch: 1.1rem; --form: 0 6px 22px 0 / 0 6px 30px 0; margin-top: 0.2rem; color: var(--weiss); }
-.lasche:nth-child(3) { --farbe: var(--weiss); --kipp: -1.5deg; --tiefe: 0.4rem; --hoch: 0.6rem; --form: 0 30px 30px 0;               margin-top: 1.4rem; --breiter: -1rem; }
-.lasche:nth-child(4) { --farbe: var(--blau);  --kipp: 7deg;    --tiefe: 1.4rem; --hoch: 0.9rem; --form: 0 4px 14px 0;                margin-top: -0.3rem; color: var(--weiss); }
+.lasche:nth-child(1) { --farbe: #fbe3df; --kipp: -1deg;   --tiefe: 0rem; }
+.lasche:nth-child(2) { --farbe: #fff6c8; --kipp: 0.8deg;  --tiefe: 0.35rem; }
+.lasche:nth-child(3) { --farbe: #dff0e4; --kipp: -0.4deg; --tiefe: 0.15rem; }
+.lasche:nth-child(4) { --farbe: #e2ebf7; --kipp: 1deg;    --tiefe: 0.5rem; }
 
+/* Beim Hover wird die Lasche ein Stück aus dem Buch gezogen */
 .lasche:hover,
-.lasche:focus-visible { transform: translateX(-0.3rem) rotate(calc(var(--kipp) / 2)); }
+.lasche:focus-visible { transform: translateX(-0.2rem) rotate(0deg); }
 
 .lasche.ist-aktiv {
-  transform: translateX(0.2rem) rotate(calc(var(--kipp) / 3));
-  box-shadow: 6px 6px 0 var(--tusche);
-  text-decoration: underline 3px;
-  text-underline-offset: 4px;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.2), transparent 1.4rem) no-repeat,
+    var(--rot);
+  color: var(--papier);
+  transform: translateX(0) rotate(0deg);
 }
 
-/* ---------- Comic-Bausteine ---------- */
+/* ---------- Handschrift-Elemente ---------- */
 
-/* Titel: dicke Comic-Buchstaben mit Kontur und hartem Schatten */
-.titel {
+.notiz {
   display: inline-block;
-  margin: 0 0 1.5rem;
-  color: var(--gelb);
-  font-family: var(--schrift-titel);
+  margin: 0 0 var(--zeile);
+  font-family: var(--schrift-hand);
   font-weight: 400;
-  font-size: clamp(2.8rem, 7vw, 5.2rem);
-  line-height: 0.95;
-  letter-spacing: 0.02em;
-  -webkit-text-stroke: 2.5px var(--tusche);
-  text-shadow: 5px 5px 0 var(--rot), 5px 5px 0 var(--tusche);
-  transform: rotate(-2deg);
-}
-
-/* Panel: ein Bild im Comic mit dicker Kontur */
-.panel {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: calc(var(--zeile) * 2);
+  transform: rotate(-1.5deg);
   position: relative;
-  margin: 0;
-  overflow: hidden;
-  background: var(--weiss);
-  border: var(--kontur);
-  box-shadow: var(--schatten);
 }
-
-/* Erzähler-Kasten (gelbes Kästchen oben im Panel) */
-.kasten {
-  display: inline-block;
-  margin: 0;
-  padding: 0.35rem 0.7rem;
-  background: var(--gelb);
-  border: var(--kontur);
-  font-family: var(--schrift-blase);
-  font-weight: 700;
-  font-size: 0.95rem;
-  line-height: 1.3;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-
-/* Sprechblase mit Zipfel */
-.blase {
-  position: relative;
-  display: inline-block;
-  max-width: 22rem;
-  margin: 0;
-  padding: 1rem 1.3rem;
-  background: var(--weiss);
-  border: var(--kontur);
-  border-radius: 50% / 42%;
-  font-family: var(--schrift-blase);
-  font-weight: 700;
-  font-size: 1.15rem;
-  line-height: 1.35;
-  text-align: center;
-}
-.blase::before,
-.blase::after {
+/* rote Wellenlinie unter jeder Notiz – gezeichnet von Leo, eingefärbt per CSS */
+.notiz::after {
   content: "";
   position: absolute;
-  bottom: -21px;              /* ragt ein Stück in die Blase hinein, damit keine Lücke entsteht */
-  left: var(--zipfel, 30%);
-  border-style: solid;
-  border-width: 28px 18px 0 0;
-  border-color: var(--tusche) transparent transparent;
-  transform: skewX(-18deg);
-}
-/* weisses Innenteil überdeckt den Rand der Blase an der Ansatzstelle */
-.blase::after {
-  bottom: -15px;
-  margin-left: 4px;
-  border-width: 24px 12px 0 0;
-  border-color: var(--weiss) transparent transparent;
+  left: -0.25em;
+  right: -0.25em;
+  bottom: -0.4em;
+  height: 0.6em;
+  background: var(--rot);
+  -webkit-mask: url("../assets/img/deko/unterstrich-welle.png") center / 100% 100% no-repeat;
+          mask: url("../assets/img/deko/unterstrich-welle.png") center / 100% 100% no-repeat;
 }
 
-/* Soundwort mit Zackenrahmen: POW! ZACK! */
-.sfx {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  display: grid;
-  place-items: center;
-  width: var(--w, 9rem);
-  aspect-ratio: 1;
-  padding: 1.4rem;
-  background: var(--sfx-farbe, var(--gelb));
-  clip-path: polygon(50% 0, 61% 26%, 88% 10%, 78% 38%, 100% 46%, 78% 58%, 92% 86%, 63% 74%, 52% 100%, 41% 76%, 12% 92%, 22% 62%, 0 52%, 22% 40%, 8% 12%, 37% 25%);
-  color: var(--rot);
-  font-family: var(--schrift-titel);
-  font-size: var(--gross, 2rem);
-  line-height: 1;
-  text-align: center;
-  -webkit-text-stroke: 1.5px var(--tusche);
-  transform: rotate(var(--r, -8deg)) scale(var(--skala, 1));
-  pointer-events: none;
-  z-index: 3;
+/* Die Wellenlinie zeichnet sich von links nach rechts, sobald die Notiz ins Bild kommt */
+html.js .notiz::after {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.7s cubic-bezier(.6, 0, .3, 1) 0.2s;
 }
-/* erscheint mit einem Knall, sobald es ins Bild kommt */
-html.js .knallt { --skala: 0; transition: transform 0.45s cubic-bezier(.3, 1.9, .5, 1) 0.1s; }
-html.js .knallt.ist-da { --skala: 1; }
+html.js .notiz.ist-gezeichnet::after { clip-path: inset(0 0 0 0); }
 
-/* Leos Doodles, eingefärbt in Druckfarben (das Bild steht als mask-image im HTML) */
-.doodle {
+/* ---------- Randkritzel (zeichnen sich beim Scrollen selbst) ---------- */
+
+.randkritzel {
   position: absolute;
   left: var(--x);
   top: var(--y);
   width: var(--w);
   aspect-ratio: var(--format);
-  background: var(--farbe, var(--rot));
+  background: var(--rot);
+  /* das Bild selbst steht im HTML (mask-image), damit der Pfad überall stimmt */
   -webkit-mask-position: center;
           mask-position: center;
   -webkit-mask-size: contain;
           mask-size: contain;
   -webkit-mask-repeat: no-repeat;
           mask-repeat: no-repeat;
-  transform: rotate(var(--r, 0deg)) scale(var(--skala, 1));
+  transform: rotate(var(--r, 0deg));
   pointer-events: none;
-  z-index: 3;
+}
+html.js .randkritzel {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.8s cubic-bezier(.6, 0, .3, 1) 0.5s;
+}
+html.js .randkritzel.ist-gezeichnet { clip-path: inset(0 0 0 0); }
+.randkritzel--schwarz { background: var(--tusche); }
+
+/* ---------- Links: Unterstreichung zeichnet sich beim Hover ---------- */
+
+/* (die Daumenkino-Notiz ist schon absolut positioniert und braucht das nicht) */
+.zurueck,
+.naechstes__titel {
+  position: relative;
+}
+.zurueck::after,
+.naechstes__titel::after,
+.daumenkino__notiz.ist-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.45em;
+  height: 0.45em;
+  background: var(--rot);
+  -webkit-mask: url("../assets/img/deko/unterstrich-doppelt.png") center / 100% 100% no-repeat;
+          mask: url("../assets/img/deko/unterstrich-doppelt.png") center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.4s cubic-bezier(.6, 0, .3, 1);
+}
+.zurueck:hover::after,
+.zurueck:focus-visible::after,
+.naechstes:hover .naechstes__titel::after,
+.naechstes:focus-visible .naechstes__titel::after,
+.daumenkino__notiz.ist-link:hover::after { clip-path: inset(0 0 0 0); }
+
+.platzhalter {
+  color: #8a8a8a;
+  font-style: italic;
 }
 
-/* Knopf */
+/* ---------- Gezeichneter Knopf ---------- */
+
 .knopf {
   display: inline-block;
-  padding: 0.55rem 1.4rem 0.45rem;
-  background: var(--gelb);
-  border: var(--kontur);
-  box-shadow: var(--schatten);
+  padding: 0.6rem 1.6rem;
+  border: 2.5px solid var(--tusche);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
   color: var(--tusche);
-  font-family: var(--schrift-titel);
-  font-size: 1.6rem;
-  letter-spacing: 0.04em;
+  font-family: var(--schrift-hand);
+  font-size: 1.2rem;
   text-decoration: none;
-  transform: rotate(-1deg);
-  transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+  /* Schraffur, die beim Hover "ausgemalt" wird */
+  background-image: repeating-linear-gradient(-45deg, var(--rot) 0 2px, transparent 2px 7px);
+  background-size: 0% 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.45s steps(6);
+  filter: url(#boil-0);
 }
 .knopf:hover,
-.knopf:focus-visible {
-  background: var(--rot);
-  color: var(--weiss);
-  transform: translate(-3px, -3px) rotate(-1deg);
-  box-shadow: 9px 9px 0 var(--tusche);
-}
-.knopf:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--tusche); }
+.knopf:focus-visible { background-size: 100% 100%; }
 
-.platzhalter { color: #8a8070; font-style: italic; }
+/* ---------- Startseite ---------- */
 
-/* ---------- Comic-Seite: Panels in verschiedenen Grössen ---------- */
-
-.comicseite {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  grid-auto-rows: 190px;
-  grid-auto-flow: dense;
-  gap: 1.1rem;
-}
-.comicseite > * { grid-column: span 2; grid-row: span 2; }
-.comicseite > .ist-gross { grid-column: span 4; grid-row: span 3; }
-.comicseite > .ist-hoch  { grid-column: span 2; grid-row: span 3; }
-.comicseite > .ist-breit { grid-column: span 4; grid-row: span 2; }
-/* ist das breite Panel das letzte, füllt es die ganze Zeile (sonst bleibt eine Lücke) */
-.comicseite > .ist-breit:last-child { grid-column: 1 / -1; }
-
-/* ---------- Projekt-Panel (Startseite und Projekte-Seite) ---------- */
-
-.heft-panel a {
+.vorne {
   position: relative;
-  display: block;
-  height: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.schriftzug { margin: 0; width: min(80%, 900px); }
+.schriftzug__canvas { width: 100%; height: auto; }
+
+.vorne__untertitel {
+  margin: var(--zeile) 0 0;
+  font-size: 1.25rem;
+  opacity: 0;              /* wird nach dem Schriftzug eingeblendet */
+}
+
+.scroll-hinweis {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  color: var(--tusche);
+  font-family: var(--schrift-hand);
+  text-decoration: none;
+  opacity: 0;
+}
+.scroll-hinweis img { width: 48px; transform: rotate(150deg); filter: url(#boil-0); }
+
+/* ---------- Collage: die neusten Arbeiten, unordentlich eingeklebt ---------- */
+
+.collage {
+  list-style: none;
+  margin: 0 auto;
+  max-width: 1000px;
+  padding: calc(var(--zeile) * 2) 0 var(--zeile);
+  display: grid;
+  grid-template-columns: 1fr 1fr;     /* höchstens zwei nebeneinander */
+  gap: calc(var(--zeile) * 2) 3rem;
+  align-items: start;
+}
+.collage .zettel {
+  position: relative;
+  width: 82%;
+  justify-self: start;
+}
+/* nicht alle gleich gross und nicht auf einer Linie: wirkt wie schnell hingeklebt */
+.collage .zettel:nth-child(even) { justify-self: end; margin-top: calc(var(--zeile) * 4); width: 72%; }
+.collage .zettel:nth-child(3n) { width: 92%; }
+.collage .zettel:nth-child(4n + 1) { margin-left: 6%; }
+.collage .zettel:hover,
+.collage .zettel:focus-within { z-index: 5; }
+@media (max-width: 700px) {
+  .collage { grid-template-columns: 1fr; }
+  .collage .zettel,
+  .collage .zettel:nth-child(n) { width: 88%; margin-top: 0; justify-self: center; }
+}
+
+.collage__fuss {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-top: var(--zeile);
+}
+.collage__figur { width: 110px; }
+.collage__notiz {
+  margin: 0 0 1rem;
+  font-family: var(--schrift-hand);
+  font-size: 1.25rem;
+  line-height: 1.4;
+  transform: rotate(-2deg);
+}
+
+/* ---------- Daumenkino ---------- */
+
+/* Die Bühne bleibt stehen, während man durch den (höheren) Abschnitt scrollt */
+.daumenkino__buehne {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.daumenkino__canvas {
+  width: min(100%, 900px);
+  max-height: 80vh;
+  object-fit: contain;
+}
+
+.daumenkino__notiz {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  margin: 0;
+  color: var(--rot);
+  font-family: var(--schrift-hand);
+  font-size: clamp(1.25rem, 2.4vw, 1.9rem);
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(var(--r)) scale(0.6);
+  transition: opacity 0.2s, transform 0.35s cubic-bezier(.3, 1.8, .5, 1);
+}
+.daumenkino__notiz.ist-sichtbar {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(var(--r)) scale(1);
+}
+.daumenkino__notiz.ist-gross { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+
+.daumenkino__notiz.ist-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   color: var(--tusche);
   text-decoration: none;
 }
-.heft-panel .panel {
-  display: block;
-  height: 100%;
-  transition: transform 0.25s cubic-bezier(.3, 1.7, .5, 1), box-shadow 0.25s;
+.daumenkino__notiz.ist-link.ist-sichtbar { pointer-events: auto; }
+.daumenkino__notiz.ist-link img {
+  width: 56px;
+  transform: rotate(130deg);
+  transition: transform 0.3s;
 }
-.heft-panel__bild {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100% !important;
-  padding: 2.6rem 1rem 1rem;
-  object-fit: contain;
-}
-.heft-panel .kasten {
-  position: absolute;
-  top: -3px;
-  left: -3px;
-  z-index: 2;
-  max-width: 85%;
-}
-.heft-panel__notiz {
-  position: absolute;
-  right: 0.6rem;
-  bottom: 0.6rem;
-  z-index: 2;
-  max-width: 70%;
-  padding: 0.25rem 0.6rem;
-  background: var(--weiss);
-  border: 2px solid var(--tusche);
-  font-family: var(--schrift-blase);
-  font-weight: 700;
-  font-size: 0.85rem;
-  line-height: 1.25;
-}
-/* Soundwort, das beim Hover aufpoppt (Text kommt aus data-sfx) */
-.heft-panel a::after {
-  content: attr(data-sfx);
-  position: absolute;
-  top: -1.6rem;
-  right: -1.2rem;
-  z-index: 4;
+.daumenkino__notiz.ist-link:hover img { transform: rotate(130deg) translate(-6px, -6px); }
+
+/* ---------- Über mich ---------- */
+
+.ich {
   display: grid;
-  place-items: center;
-  width: 6.5rem;
-  aspect-ratio: 1;
+  grid-template-columns: minmax(200px, 340px) 1fr 180px;
+  grid-template-areas: "titel titel titel" "foto text figur";
+  gap: var(--zeile) 3rem;
+  align-items: start;
+}
+.ich .notiz { grid-area: titel; justify-self: start; }
+
+.foto {
+  grid-area: foto;
+  position: relative;
+  margin: 0;
+  padding: 0.6rem 0.6rem 2.5rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.15);
+  transform: rotate(-3deg);
+}
+.ich__text { grid-area: text; max-width: 38rem; }
+.ich__figur-box { grid-area: figur; align-self: end; }
+.ich__figur { width: 100%; cursor: pointer; }
+.ich__hinweis {
+  margin: 0;
+  font-family: var(--schrift-hand);
+  color: var(--rot);
+  transform: rotate(-4deg);
+}
+
+/* ---------- Kontakt ("Post") ---------- */
+
+.post__text { margin: 0 0 var(--zeile); }
+
+/* Socials gross, mit Namen in Handschrift */
+.socials--gross { flex-direction: column; gap: var(--zeile); }
+.socials--gross a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  align-self: flex-start;
+  color: var(--tusche);
+  font-family: var(--schrift-hand);
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  line-height: calc(var(--zeile) * 2);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.socials--gross a:hover,
+.socials--gross a:focus-visible { color: var(--rot); }
+/* rote Doppel-Unterstreichung, die sich beim Hover zeichnet */
+.socials--gross a::after {
+  content: "";
+  position: absolute;
+  left: calc(64px + 1rem);   /* nur unter dem Namen, nicht unter dem Icon */
+  right: 0;
+  bottom: -0.15em;
+  height: 0.35em;
   background: var(--rot);
-  clip-path: polygon(50% 0, 61% 26%, 88% 10%, 78% 38%, 100% 46%, 78% 58%, 92% 86%, 63% 74%, 52% 100%, 41% 76%, 12% 92%, 22% 62%, 0 52%, 22% 40%, 8% 12%, 37% 25%);
-  color: var(--gelb);
-  font-family: var(--schrift-titel);
-  font-size: 1.5rem;
-  -webkit-text-stroke: 1px var(--tusche);
-  transform: scale(0) rotate(-30deg);
-  transition: transform 0.3s cubic-bezier(.3, 1.9, .5, 1);
+  -webkit-mask: url("../assets/img/deko/unterstrich-doppelt.png") center / 100% 100% no-repeat;
+          mask: url("../assets/img/deko/unterstrich-doppelt.png") center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.45s cubic-bezier(.6, 0, .3, 1);
 }
-.heft-panel a:hover .panel,
-.heft-panel a:focus-visible .panel {
-  transform: translate(-5px, -5px) rotate(-1deg);
-  box-shadow: var(--schatten-gross);
+.socials--gross a:hover::after,
+.socials--gross a:focus-visible::after { clip-path: inset(0 0 0 0); }
+
+.socials--gross img { width: 64px; }
+
+/* ---------- Footer ---------- */
+
+.fuss {
+  margin-right: var(--register-breite);
+  display: flex;
+  align-items: flex-end;
+  gap: 2rem;
+  padding: 3rem calc(var(--rand) + 2rem) 2rem;
 }
-.heft-panel a:hover::after,
-.heft-panel a:focus-visible::after { transform: scale(1) rotate(12deg); }
-.heft-panel a:focus-visible { outline: none; }
-.heft-panel a:focus-visible .panel { outline: 4px solid var(--rot); outline-offset: 4px; }
+.fuss__figur { width: 200px; filter: url(#boil-0); }
+.fuss__text p { margin: 0 0 0.5rem; }
+.fuss__klein { font-size: 0.9rem; color: #555; }
 
-/* Hintergründe der Panels wechseln reihum: Rasterpunkte in hellen Druckfarben */
-.heft-panel:nth-child(4n + 1) .panel { background: radial-gradient(circle, #ffe680 30%, transparent 32%) 0 0 / 12px 12px, #fff7cc; }
-.heft-panel:nth-child(4n + 2) .panel { background: radial-gradient(circle, #a9d6f7 30%, transparent 32%) 0 0 / 12px 12px, #e3f2fd; }
-.heft-panel:nth-child(4n + 3) .panel { background: radial-gradient(circle, #f7b6b2 30%, transparent 32%) 0 0 / 12px 12px, #fde6e4; }
-.heft-panel:nth-child(4n + 4) .panel { background: var(--weiss); }
+.socials { display: flex; gap: 1rem; margin: 1rem 0; }
+.socials img { width: 44px; transition: transform 0.25s cubic-bezier(.3, 1.6, .5, 1); }
+.socials a:hover img { transform: rotate(-10deg) scale(1.15); }
 
-/* ---------- Cover: das Comicheft liegt geschlossen da ---------- */
+/* ---------- Cover: geschlossenes Skizzenbuch ---------- */
 
 .cover {
   position: fixed;
   inset: 0;
   z-index: 90;
   display: none;
-  perspective: 2400px;
+  align-items: center;
+  justify-content: center;
+  perspective: 2200px;
   cursor: pointer;
 }
-html.mit-cover .cover { display: block; }
+html.mit-cover .cover { display: flex; }
 html.mit-cover body { overflow: hidden; }
 
 .cover__deckel {
@@ -424,326 +517,68 @@ html.mit-cover body { overflow: hidden; }
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  border: 4px solid var(--tusche);
 }
-.cover__innen { background: var(--papier); transform: rotateY(180deg); }
-
+/* schwarzer Kartonumschlag mit leichter Struktur */
 .cover__vorne {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  overflow: hidden;
-  background: radial-gradient(circle, #ffb800 30%, transparent 32%) 0 0 / 14px 14px, var(--gelb);
-}
-.cover__kopf {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem var(--abstand) 0.8rem;
-  background: var(--rot);
-  border-bottom: 4px solid var(--tusche);
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.06), transparent 60%),
+    repeating-linear-gradient(35deg, rgb(255 255 255 / 0.015) 0 2px, transparent 2px 5px),
+    #1c1b19;
+  box-shadow: inset -14px 0 30px rgb(0 0 0 / 0.5), 12px 0 24px rgb(0 0 0 / 0.25);
+  border-radius: 0 10px 10px 0;
 }
-.cover__logo {
+.cover__innen {
+  background: #f2ede0;
+  transform: rotateY(180deg);
+}
+
+.cover__etikett {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1.5rem 2.5rem 1.25rem;
+  background: var(--papier);
+  transform: rotate(-2deg);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+}
+.cover__titel { font-family: var(--schrift-hand); font-size: 2rem; line-height: 1.1; }
+.cover__name { font-size: 1rem; letter-spacing: 0.2em; text-transform: uppercase; }
+
+/* rotes Gummiband, das das Buch zuhält */
+.cover__gummi {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 12%;
+  width: 14px;
+  background: linear-gradient(90deg, #a51f1a, var(--rot) 40%, #b8241e);
+  box-shadow: 2px 0 6px rgb(0 0 0 / 0.5);
+}
+
+.cover__hinweis {
+  position: absolute;
+  bottom: 2rem;
+  left: calc(50% - var(--register-breite) / 2);
+  transform: translateX(-50%);
   margin: 0;
-  color: var(--gelb);
-  font-family: var(--schrift-titel);
-  font-size: clamp(4rem, 13vw, 10rem);
-  line-height: 0.85;
-  -webkit-text-stroke: 3px var(--tusche);
-  text-shadow: 7px 7px 0 var(--tusche);
-}
-.cover__nummer {
-  padding: 0.4rem 0.7rem;
-  background: var(--weiss);
-  border: var(--kontur);
-  font-family: var(--schrift-titel);
-  font-size: 1.3rem;
-  line-height: 1.1;
-  text-align: center;
-  transform: rotate(4deg);
-}
-.cover__bild {
-  position: relative;
-  display: grid;
-  place-items: end center;
-  min-height: 0;
-}
-/* blaue Strahlen hinter der Figur */
-.cover__bild::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-conic-gradient(from 0deg at 50% 70%, rgb(255 255 255 / 0.45) 0 10deg, transparent 10deg 20deg);
-}
-.cover__figur { position: relative; height: 92%; width: auto; max-width: none; }
-.cover__spruch { position: absolute; top: 9%; left: 8%; transform: rotate(-4deg); }
-.cover .sfx { --x: auto; right: 7%; --y: 7%; --w: 9rem; --gross: 2.4rem; --r: 12deg; --sfx-farbe: var(--rot); color: var(--gelb); }
-.cover__barcode {
-  position: absolute;
-  right: 1.2rem;
-  bottom: 1.2rem;
-  width: 90px;
-  height: 56px;
-  padding: 4px;
-  background:
-    repeating-linear-gradient(90deg, var(--tusche) 0 2px, transparent 2px 4px, var(--tusche) 4px 5px, transparent 5px 8px, var(--tusche) 8px 11px, transparent 11px 12px) content-box,
-    var(--weiss);
-  border: 2px solid var(--tusche);
-}
-.cover__hinweis { position: absolute; bottom: 1.2rem; left: 1.2rem; }
-
-/* ---------- Startseite: Splash-Panel ---------- */
-
-.splash {
-  position: relative;
-  min-height: calc(100vh - var(--abstand) * 2);
-  margin-top: var(--abstand);
-  display: grid;
-  grid-template-columns: 1fr minmax(180px, 28%);
-  align-items: center;
-  gap: 1rem;
-  padding: calc(var(--abstand) * 1.5) var(--abstand) var(--abstand);
-  background:
-    repeating-conic-gradient(from 0deg at 40% 50%, rgb(255 255 255 / 0.12) 0 8deg, transparent 8deg 16deg),
-    radial-gradient(circle, #0d6fb8 30%, transparent 32%) 0 0 / 12px 12px,
-    var(--blau);
-}
-/* grosse gelbe Explosion hinter dem Namen */
-.splash__knall {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 13% 11%;
-}
-.splash__knall::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: radial-gradient(circle, #ffb800 30%, transparent 32%) 0 0 / 12px 12px, var(--gelb);
-  clip-path: polygon(50% 0, 58% 20%, 75% 5%, 74% 27%, 98% 18%, 84% 40%, 100% 52%, 80% 60%, 94% 84%, 68% 76%, 60% 100%, 47% 80%, 28% 96%, 28% 72%, 3% 80%, 16% 58%, 0 44%, 20% 36%, 8% 12%, 33% 22%);
-}
-.splash__knall-schatten {
-  position: absolute;
-  inset: 0;
-  background: var(--tusche);
-  clip-path: polygon(50% 0, 58% 20%, 75% 5%, 74% 27%, 98% 18%, 84% 40%, 100% 52%, 80% 60%, 94% 84%, 68% 76%, 60% 100%, 47% 80%, 28% 96%, 28% 72%, 3% 80%, 16% 58%, 0 44%, 20% 36%, 8% 12%, 33% 22%);
-  transform: translate(8px, 8px);
-}
-.schriftzug { position: relative; z-index: 2; margin: 0; width: 100%; }
-.schriftzug__canvas { width: 100%; height: auto; }
-
-.splash__ausgabe { position: absolute; top: -3px; left: -3px; z-index: 2; }
-
-.splash__figur {
-  position: relative;
-  align-self: end;
-  display: grid;
-  justify-items: center;
-}
-.splash__figur .blase { margin-bottom: 1.8rem; --zipfel: 40%; }
-.splash__figur img { width: 100%; cursor: pointer; }
-
-.splash__untertitel {
-  position: absolute;
-  left: var(--abstand);
-  bottom: var(--abstand);
-  z-index: 2;
-  opacity: 0;               /* wird nach dem Schriftzug eingeblendet */
+  color: #cfc8b8;
+  font-family: var(--schrift-hand);
 }
 
-/* ---------- Highlights ---------- */
+/* ---------- Fehlerseite (404) ---------- */
 
-.highlights__fuss {
-  display: flex;
-  align-items: flex-end;
-  gap: 1.5rem;
-  margin-top: calc(var(--abstand) * 1.5);
-}
-.highlights__figur { width: 110px; }
-.highlights__fuss > div { display: grid; justify-items: start; gap: 2.6rem; }
-.highlights__fuss .blase { --zipfel: 12%; }
-
-/* ---------- Über mich ---------- */
-
-.ich .comicseite { grid-auto-rows: 170px; }
-.ich__foto { grid-column: span 2; grid-row: span 3; }
-.ich__foto img {
-  width: 100%;
-  height: 100% !important;
-  object-fit: cover;
-  filter: contrast(1.15) saturate(1.3);
-}
-/* Rasterpunkte über dem Foto: Pop-Art-Druck */
-.ich__foto::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, rgb(228 37 42 / 0.35) 24%, transparent 26%) 0 0 / 8px 8px;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-}
-.ich__foto .kasten { position: absolute; left: -3px; bottom: -3px; z-index: 2; }
-
-.ich__text {
-  grid-column: span 4;
-  grid-row: span 2;
-  padding: 1.2rem 1.4rem;
-  overflow: auto;
-}
-.ich__text .kasten { margin-bottom: 0.8rem; }
-.ich__text p:not(.kasten) { margin: 0 0 0.8rem; }
-
-.ich__figur-panel {
-  grid-column: span 4;
-  grid-row: span 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.8rem 1.2rem 0;
-  background: radial-gradient(circle, #ffe680 30%, transparent 32%) 0 0 / 12px 12px, #fff7cc;
-}
-.ich__figur-panel .blase { align-self: center; --zipfel: 75%; margin-bottom: 1.4rem; }
-/* die Figur ragt oben aus dem Panel heraus */
-.ich__figur-panel { overflow: visible; }
-.ich__figur { height: 190% !important; width: auto; max-width: none; cursor: pointer; }
-
-/* ---------- Kontakt ---------- */
-
-.post__inhalt {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2.5rem 3rem;
-}
-.post .blase {
-  max-width: 30rem;
-  padding: 2rem 2.6rem;
+.fehlerseite__kino { width: min(100%, 380px); display: block; margin: var(--zeile) 0 0; }
+.fehlerseite__notiz {
+  margin: 0 0 calc(var(--zeile) * 2);
+  font-family: var(--schrift-hand);
   font-size: 1.4rem;
+  color: var(--rot);
+  transform: rotate(-3deg);
 }
-.socials { display: flex; gap: 1.2rem; }
-.socials a {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  color: var(--tusche);
-  font-family: var(--schrift-blase);
-  font-weight: 700;
-  text-decoration: none;
-}
-.socials img { width: 44px; transition: transform 0.25s cubic-bezier(.3, 1.7, .5, 1); }
-.socials a:hover img { transform: rotate(-12deg) scale(1.2); }
-.socials--gross { flex-direction: column; }
-.socials--gross a {
-  padding: 0.5rem 1rem 0.5rem 0.6rem;
-  background: var(--weiss);
-  border: var(--kontur);
-  box-shadow: var(--schatten);
-  font-size: 1.2rem;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.socials--gross a:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--tusche); }
-.socials--gross img { width: 56px; }
-
-/* ---------- Projekte-Seite ---------- */
-
-.filter-reiter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  margin: 0 0 2.2rem;
-}
-.filter-reiter__knopf {
-  padding: 0.35rem 0.9rem;
-  background: var(--weiss);
-  border: var(--kontur);
-  box-shadow: 4px 4px 0 var(--tusche);
-  color: var(--tusche);
-  font: inherit;
-  font-family: var(--schrift-blase);
-  font-weight: 700;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-.filter-reiter__knopf:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--tusche); }
-.filter-reiter__knopf[aria-pressed="true"] { background: var(--gelb); transform: rotate(-2deg); }
-.filter-reiter__anzahl {
-  display: inline-block;
-  min-width: 1.5em;
-  margin-left: 0.3rem;
-  padding: 0 0.3rem;
-  background: var(--rot);
-  border-radius: 1em;
-  color: var(--weiss);
-  font-size: 0.8em;
-  text-align: center;
-}
-.zeug__leer { font-family: var(--schrift-blase); font-weight: 700; }
-
-/* ---------- Projekt-Detailseite ---------- */
-
-.zurueck {
-  display: inline-block;
-  margin-bottom: 1.5rem;
-  color: var(--tusche);
-  text-decoration: none;
-  transition: transform 0.2s;
-}
-.zurueck:hover { transform: translateX(-6px) rotate(-2deg); }
-
-.projekt__kopf { margin-bottom: 2rem; }
-.projekt__notiz { margin: 0 0 1rem; font-family: var(--schrift-blase); font-weight: 700; font-size: 1.3rem; }
-.projekt__infos { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
-.projekt__infos div { padding: 0.3rem 0.7rem; background: var(--weiss); border: 2px solid var(--tusche); }
-.projekt__infos dt { display: inline; font-family: var(--schrift-titel); color: var(--rot); letter-spacing: 0.04em; }
-.projekt__infos dt::after { content: ": "; }
-.projekt__infos dd { display: inline; margin: 0; }
-
-.projekt__hauptbild { max-width: 900px; margin-bottom: 2.5rem; }
-.projekt__hauptbild > img,
-.projekt__hauptbild > video { width: 100%; background: var(--weiss); }
-
-/* Beschreibung als Erzähler-Kasten */
-.projekt__text {
-  max-width: 42rem;
-  margin-bottom: 2.5rem;
-  padding: 1rem 1.3rem;
-  background: #fff7cc;
-  border: var(--kontur);
-  box-shadow: var(--schatten);
-}
-.projekt__text:empty { display: none; }
-.projekt__text p { margin: 0 0 0.6rem; }
-.projekt__text p:last-child { margin: 0; }
-
-.projekt__galerie {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1.1rem;
-  margin-bottom: 3rem;
-}
-.projekt__galerie .panel { padding: 0.6rem; }
-.projekt__galerie img { width: 100%; }
-
-.naechstes { margin-top: 1rem; }
-
-/* ---------- Footer ---------- */
-
-.fuss {
-  margin-right: var(--register-breite);
-  display: flex;
-  align-items: flex-end;
-  gap: 2rem;
-  padding: 3rem var(--abstand) 2rem;
-  color: var(--weiss);
-}
-.fuss__figur { width: 190px; }
-.fuss__text p { margin: 0 0 0.6rem; }
-.fuss .kasten { color: var(--tusche); }
-.fuss .socials a { color: var(--weiss); }
-.fuss__klein { font-size: 0.9rem; }
 
 /* ---------- Tusche-Spur am Mauszeiger ---------- */
 
@@ -752,28 +587,172 @@ html.mit-cover body { overflow: hidden; }
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 80;              /* über dem Heft, unter dem Cover */
+  z-index: 80;              /* über der Seite, unter Cover und Übergang */
   pointer-events: none;     /* Klicks gehen durch */
 }
 
-/* ---------- Kleinere Bildschirme ---------- */
+/* ---------- Eingeklebte Bilder (Klebeband oben) ---------- */
 
-@media (max-width: 900px) {
-  .comicseite { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 170px; }
-  .comicseite > *,
-  .comicseite > .ist-hoch { grid-column: span 1; grid-row: span 2; }
-  .comicseite > .ist-gross,
-  .comicseite > .ist-breit { grid-column: span 2; grid-row: span 2; }
-  .ich__foto { grid-column: span 2; grid-row: span 3; }
-  .ich__text,
-  .ich__figur-panel { grid-column: span 2; grid-row: auto; }
-  .ich__figur { height: 180px !important; }
-  .splash { grid-template-columns: 1fr; }
-  .splash__figur { max-width: 220px; justify-self: end; }
+.eingeklebt {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0.6rem;
+  background: #fff;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.13);
+  transform: rotate(var(--r, 0deg));
+}
+.eingeklebt > img:not(.klebeband),
+.eingeklebt > video { width: 100%; background: var(--papier); }
+.klebeband {
+  position: absolute;
+  top: -1.6rem;
+  left: 50%;
+  width: 90px;
+  transform: translateX(-50%) rotate(-6deg);
+  pointer-events: none;
+  z-index: 1;
+}
+/* Stellen, an denen ein Klebestreifen sitzen kann. Die gezeichneten Streifen
+   laufen schräg (wie "/"); an zwei Ecken werden sie gespiegelt, damit sie über die Ecke gehen. */
+.klebeband--o  { top: -1.6rem; left: 50%; transform: translateX(-50%) rotate(-6deg); }
+.klebeband--u  { top: auto; bottom: -1.7rem; left: 50%; transform: translateX(-50%) rotate(8deg); }
+.klebeband--ol { top: -1.3rem; left: -1.6rem; width: 76px; transform: scaleX(-1); }
+.klebeband--or { top: -1.3rem; left: auto; right: -1.6rem; width: 76px; transform: none; }
+.klebeband--ul { top: auto; bottom: -1.3rem; left: -1.6rem; width: 76px; transform: none; }
+.klebeband--ur { top: auto; bottom: -1.3rem; left: auto; right: -1.6rem; width: 76px; transform: scaleX(-1); }
+
+/* ---------- Projekte-Seite ---------- */
+
+.filter-reiter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 calc(var(--zeile) * 2);
+}
+.filter-reiter__knopf {
+  position: relative;
+  padding: 0.3rem 0.9rem;
+  border: none;
+  background: none;
+  color: var(--tusche);
+  font: inherit;
+  font-family: var(--schrift-hand);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.filter-reiter__anzahl { font-size: 0.8em; color: #888; }
+/* aktiver Filter: rot umkringelt mit Leos gezeichnetem Kreis */
+.filter-reiter__knopf::after {
+  content: "";
+  position: absolute;
+  inset: -0.35rem -0.6rem;
+  background: var(--rot);
+  -webkit-mask: url("../assets/img/deko/kreis-kurz.png") center / 100% 100% no-repeat;
+          mask: url("../assets/img/deko/kreis-kurz.png") center / 100% 100% no-repeat;
+  transform: scale(0.4) rotate(-20deg);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(.3, 1.6, .5, 1), opacity 0.2s;
+}
+.filter-reiter__knopf[aria-pressed="true"]::after { transform: none; opacity: 1; }
+.filter-reiter__knopf:hover::after { opacity: 0.35; transform: scale(0.9); }
+.filter-reiter__knopf[aria-pressed="true"]:hover::after { opacity: 1; transform: none; }
+
+.zeug__liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: calc(var(--zeile) * 2) 2.5rem;
+}
+.zettel a {
+  display: block;
+  color: var(--tusche);
+  text-decoration: none;
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--r));
+  transition: transform 0.35s cubic-bezier(.3, 1.6, .5, 1);
+}
+.zettel__bild { transition: box-shadow 0.3s; }
+.zettel__bild > img:not(.klebeband) { aspect-ratio: 4 / 5; object-fit: contain; }
+.zettel a:hover,
+.zettel a:focus-visible { transform: translate(var(--dx, 0px), calc(var(--dy, 0px) - 8px)) rotate(0deg); z-index: 5; }
+.zettel a:hover .zettel__bild,
+.zettel a:focus-visible .zettel__bild { box-shadow: 0 16px 30px rgb(0 0 0 / 0.2); }
+.zettel a:focus-visible { outline: 3px solid var(--rot); outline-offset: 6px; }
+
+.zettel__titel {
+  display: block;
+  margin-top: 0.75rem;
+  font-family: var(--schrift-hand);
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+.zettel__notiz {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: #555;
+}
+.zettel a:hover .zettel__titel { color: var(--rot); }
+
+/* ---------- Projekt-Detailseite ---------- */
+
+.zurueck,
+.naechstes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--tusche);
+  font-family: var(--schrift-hand);
+  text-decoration: none;
+}
+.zurueck { margin-bottom: var(--zeile); }
+.zurueck img { width: 34px; transform: rotate(-135deg); transition: transform 0.3s; }
+.zurueck:hover img { transform: rotate(-135deg) translateY(-6px); }
+
+.projekt__kopf { margin-bottom: calc(var(--zeile) * 2); }
+.projekt__notiz { margin: 0; font-size: 1.25rem; color: #555; }
+.projekt__infos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  margin: var(--zeile) 0 0;
+}
+.projekt__infos dt { font-family: var(--schrift-hand); color: var(--rot); }
+.projekt__infos dd { margin: 0; }
+
+.projekt__hauptbild {
+  max-width: 820px;
+  margin-bottom: calc(var(--zeile) * 2);
+  --r: -1deg;
+}
+.projekt__hauptbild .klebeband--links { left: 6%; transform: rotate(-25deg); }
+.projekt__hauptbild .klebeband--rechts { left: auto; right: 6%; transform: rotate(22deg); }
+
+.projekt__text { max-width: 40rem; margin-bottom: calc(var(--zeile) * 2); }
+
+.projekt__galerie {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: calc(var(--zeile) * 2) 2.5rem;
+  margin-bottom: calc(var(--zeile) * 3);
 }
 
+.naechstes {
+  margin-top: var(--zeile);
+  font-size: 1.5rem;
+  flex-wrap: wrap;
+}
+.naechstes__label { color: #888; font-size: 0.8em; width: 100%; }
+.naechstes img { width: 50px; transition: transform 0.3s; }
+.naechstes:hover .naechstes__titel { color: var(--rot); }
+.naechstes:hover img { transform: translateX(8px); }
+
+/* ---------- Kleine Bildschirme ---------- */
+
 @media (max-width: 700px) {
-  :root { --register-breite: 0rem; }
+  :root { --register-breite: 0rem; --rand: 2rem; }
 
   .register {
     top: auto;
@@ -782,24 +761,28 @@ html.mit-cover body { overflow: hidden; }
     height: auto;
     flex-direction: row;
     justify-content: center;
-    gap: 0.3rem;
-    padding: 0 0.3rem;
-    background: var(--tusche);
+    gap: 0.25rem;
+    background: var(--papier);
+    border-top: 2px solid var(--tusche);
     z-index: 10;               /* auf dem Handy als Leiste über allem */
   }
-  .seite { z-index: auto; border-right: none; box-shadow: none; }
+  .seite { z-index: auto; }
   .lasche {
     width: auto;
     margin: 0;
-    padding: 0.4rem 0.8rem;
-    border: var(--kontur);
+    padding: 0.5rem 0.9rem;
+    background: var(--farbe);
+    border: 2px solid var(--tusche);
     border-top: none;
-    border-radius: 0 0 10px 14px;
-    font-size: 1.2rem;
-    transform: rotate(var(--kipp));
+    border-radius: 0 0 14px 18px;
+    box-shadow: none;
+    transform: rotate(var(--kipp, 0deg));
   }
-  .lasche:hover,
-  .lasche.ist-aktiv { transform: translateY(-3px) rotate(0deg); }
+  .lasche.ist-aktiv { background: var(--rot); }
+
+  .ich { grid-template-columns: 1fr; grid-template-areas: "titel" "foto" "text" "figur"; }
+  .ich__figur { width: 140px; }
+  .foto { max-width: 280px; }
 
   .fuss { flex-direction: column; align-items: flex-start; padding-bottom: 5rem; }
 }

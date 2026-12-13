@@ -119,7 +119,6 @@ function Nummeriert($ordner, $muster) {
 
 Write-Host "Marke"
 Ordner "$out\marke"
-Einzelbild "$src\marke\logo.png"      "$out\marke\logo.png"      600 600
 Einzelbild "$src\marke\instagram.png" "$out\marke\instagram.png" 160 160
 Einzelbild "$src\marke\linkedin.png"  "$out\marke\linkedin.png"  160 160
 

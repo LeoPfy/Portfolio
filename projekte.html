@@ -5,38 +5,47 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zeug – Leo Pfyl</title>
   <meta name="description" content="Alle Arbeiten von Leo Pfyl: Animationen, Plakate, Illustrationen und Webdesign.">
-  <link rel="icon" href="assets/img/marke/logo.png">
-  <link rel="preload" href="assets/fonts/bangers.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/permanent-marker.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
+  <svg class="filter" aria-hidden="true">
+    <filter id="boil-0"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <filter id="boil-1"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <filter id="boil-2"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="13"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  </svg>
+
+
   <nav class="register" aria-label="Hauptnavigation">
     <a class="lasche" href="index.html">Vorne</a>
     <a class="lasche ist-aktiv" href="projekte.html" aria-current="page">Zeug</a>
-    <a class="lasche" href="index.html#ich">Ich</a>
-    <a class="lasche" href="index.html#post">Post</a>
+    <a class="lasche" href="ich.html">Ich</a>
+    <a class="lasche" href="post.html">Post</a>
   </nav>
 
   <main class="seite">
     <section class="abschnitt zeug">
-      <h1 class="titel">Alles Zeug!</h1>
-      <span class="doodle knallt" style="-webkit-mask-image: url('assets/img/deko/doodle-krone.png'); mask-image: url('assets/img/deko/doodle-krone.png'); --format: 260 / 173; --x: -0.5rem; --y: 1.2rem; --w: 60px; --r: -18deg; --farbe: var(--rot)"></span>
+      <h1 class="notiz">Alles, was ich gekritzelt hab</h1>
+      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-krone.png'); mask-image: url('assets/img/deko/doodle-krone.png'); --format: 260 / 173; --x: -1.5rem; --y: 1.4rem; --w: 56px; --r: -18deg"></span>
+      <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-skateboard.png'); mask-image: url('assets/img/deko/doodle-skateboard.png'); --format: 260 / 241; --x: auto; right: 6%; --y: 1.5rem; --w: 72px; --r: -12deg"></span>
+      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-fernseher.png'); mask-image: url('assets/img/deko/doodle-fernseher.png'); --format: 260 / 253; --x: auto; right: 22%; --y: 4.5rem; --w: 46px; --r: 8deg"></span>
+      <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-flasche.png'); mask-image: url('assets/img/deko/doodle-flasche.png'); --format: 142 / 260; --x: 60%; --y: 1rem; --w: 30px; --r: 20deg"></span>
 
       <div class="filter-reiter" role="group" aria-label="Nach Kategorie filtern">
         <!-- Die Knöpfe werden aus den Kategorien in data/projekte.json erzeugt -->
       </div>
 
-      <ul class="comicseite zeug__liste"></ul>
-      <p class="zeug__leer" hidden>In dieser Ausgabe noch nichts drin.</p>
+      <ul class="zeug__liste"></ul>
+      <p class="zeug__leer" hidden>Hier ist noch nichts eingeklebt.</p>
     </section>
   </main>
 
   <footer class="fuss">
     <img class="fuss__figur" src="assets/img/figuren/zeichnend.png" alt="Leo sitzt da und zeichnet">
     <div class="fuss__text">
-      <p class="kasten">Fortsetzung folgt …</p>
+      <p>Diese Seite wurde von Hand gezeichnet.</p>
       <div class="socials">
         <a href="https://www.instagram.com/pfyyl/" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/img/marke/instagram.png" alt=""></a>
         <a href="https://www.linkedin.com/in/leo-pfyl-09a23332b/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="assets/img/marke/linkedin.png" alt=""></a>
