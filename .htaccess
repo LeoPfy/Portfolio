@@ -7,3 +7,6 @@ RedirectMatch 404 ^/(tools|zeichnungen|\.git|\.github)(/|$)
 
 # Eigene Fehlerseite
 ErrorDocument 404 /404.html
+
+# Schrift richtig ausliefern
+AddType font/ttf .ttf

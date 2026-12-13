@@ -14,7 +14,6 @@
   - Reihenfolge: die neusten zuerst (die ersten 6 erscheinen auf der Startseite)
 - [ ] **Animations-Vorschau beim Hover:** pro Animation ein kurzes MP4 (Loop, 3–5 Sek., ohne Ton)
 - [ ] **Texte:** Untertitel Startseite, „Über mich“ (grauer Platzhalter), Notizen der Daumenkinos (falls ändern)
-- [ ] **Eigene Handschrift-Schrift:** Vorlage ausfüllen (Claude schickt sie), ersetzt „Permanent Marker“
 - [ ] *Optional:* Klebestreifen mit halbtransparenter grauer Füllung (30–40 %)
 - [ ] *Optional:* 3–6 Frames der zeichnenden Figur → Footer animiert
 
@@ -24,7 +23,6 @@
 - [ ] **Online stellen:** GitHub Action lädt bei jedem Push per SFTP auf Hostpoint (`www/leopfyl.ch`); Leo trägt die Zugangsdaten als GitHub Secrets ein
 - [ ] **Bilder für echte Projekte** aufbereiten (Skript `tools/bilder-aufbereiten.ps1` erweitern) und in `data/projekte.json` eintragen
 - [ ] **Animations-Vorschau beim Hover** auf der Projekte-Seite einbauen
-- [ ] **Handschrift-Schrift:** Vorlage erstellen, danach Schrift einbinden
 - [ ] **Handy-Ansicht** gründlich testen und verbessern (Collage, Daumenkinos, Cover, Laschen)
 - [ ] **CMS** unter `leopfyl.ch/admin` (PHP + MySQL, Login, Projekte hinzufügen/bearbeiten/sortieren, Bilder hochladen) – erst wenn die Seite steht
 - [ ] **Feinschliff:** Ladezeiten (Bilder verkleinern/WebP), Suchmaschinen-Infos (Titel, Beschreibung, Vorschaubild für Social Media), Barrierefreiheit prüfen
@@ -40,7 +38,9 @@
 - [x] Startseite: Collage der drei neusten Arbeiten + „Mehr anzeigen“
 - [x] Vier eigene Seiten: Vorne, Zeug, Ich, Post
 - [x] Jedes Bild mit mindestens zwei Klebestreifen an den Ecken
-- [x] Laschen links, schräg, mit Karton-Textur
+- [x] Laschen rechts, schräg, mit Karton-Textur, ohne Rand, mehr Abstand
+- [x] Kariertes Papier (gleich grosse Häuschen), Seitenstapel rechts mit gleicher Papier-Textur, aktive Lasche ragt aufs Blatt, alle anderen stecken unter Seiten
+- [x] Eigene Handschrift „Leo Hand“ (tools/schrift-bauen.ps1) statt Permanent Marker
 - [x] Papier mit Papier-Textur, mehr Doodles verteilt
 - [x] Daumenkinos: Nase (Startseite) und Glas (vor Kontakt)
 - [x] Über mich mit Foto und winkender Figur

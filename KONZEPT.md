@@ -10,7 +10,7 @@ Die Webseite ist **ein Skizzenbuch, das lebt**: liniertes Papier, eingeklebte Ar
 
 | | |
 |---|---|
-| **Papier** | liniert, wie ein Schulheft, mit **rotem Randstrich** links |
+| **Papier** | kariert, wie ein Mathe-Heft, mit **rotem Randstrich** links |
 | **Farben** | Schwarz (Tusche) + Weiss (Papier) + **Rot** als Akzent (wie ein Korrekturstift) |
 | **Linien** | leicht „zitternd“ (Line Boil), damit alles gezeichnet und lebendig wirkt |
 | **Schrift** | Titel in **Leos eigener Handschrift** (eigene Schrift), Fliesstext in einer gut lesbaren Schrift |
@@ -21,7 +21,7 @@ Die Webseite ist **ein Skizzenbuch, das lebt**: liniertes Papier, eingeklebte Ar
 ## Buch-Gefühl (Mix aus Buch und Scrollen)
 
 - **Cover:** Beim ersten Besuch liegt ein geschlossenes Skizzenbuch da. Der Umschlag klappt auf.
-- **Register-Laschen links:** schräge Zettel mit Karton-Textur, die zwischen den Seiten herausragen – das ist die Navigation. Klick = blättert dorthin.
+- **Register-Laschen rechts:** schräge Zettel mit Karton-Textur, ohne Rand, mit viel Abstand, die zwischen sichtbaren Seiten herausragen; die Lasche der offenen Seite klebt auf der vordersten Seite – das ist die Navigation. Klick = blättert dorthin.
 - **Übergänge:** Beim Seitenwechsel malt ein roter Kritzelstrich den Bildschirm voll und gibt die neue Seite frei – wie Umblättern.
 - **Dazwischen** wird ganz normal gescrollt.
 

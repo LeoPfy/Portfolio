@@ -77,7 +77,7 @@ function coverAufklappen() {
       })
         .to(".cover__hinweis", { opacity: 0, duration: 0.2 })
         .to(".cover__gummi", { x: 60, rotation: 25, opacity: 0, duration: 0.35, ease: "back.in(2)" }, 0)
-        .to(".cover__deckel", { rotationY: 165, duration: 1.1, ease: "power2.inOut" }, 0.25)
+        .to(".cover__deckel", { rotationY: -165, duration: 1.1, ease: "power2.inOut" }, 0.25)
         .to(cover, { opacity: 0, duration: 0.3 }, "-=0.3");
       // Sicherheitsnetz, falls der Browser Animationen pausiert
       setTimeout(() => { html.classList.remove("mit-cover"); fertig(); }, 2500);
@@ -499,6 +499,19 @@ async function fehlerKino() {
 }
 
 // ---------- Start ----------
+// Die Blätter unter der aufgeschlagenen Seite (rechts beim Register)
+function seitenStapel() {
+  const register = document.querySelector(".register");
+  if (!register) return;
+  for (let k = 1; k <= 5; k++) {
+    const blatt = document.createElement("span");
+    blatt.className = "blatt";
+    blatt.style.setProperty("--k", k);
+    register.prepend(blatt);
+  }
+}
+
+seitenStapel();
 lineBoil();
 kritzeln();
 tuscheSpur();
