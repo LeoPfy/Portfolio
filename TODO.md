@@ -37,9 +37,10 @@
 - [x] Liniertes Papier, roter Rand, Register-Laschen, Line Boil
 - [x] Cover, das beim ersten Besuch aufklappt
 - [x] Schriftzug „Leo Pfyl“ zeichnet sich selbst
-- [x] Startseite: Collage der neusten Arbeiten (höchstens zwei nebeneinander) + „Mehr anzeigen“
+- [x] Startseite: Collage der drei neusten Arbeiten + „Mehr anzeigen“
 - [x] Vier eigene Seiten: Vorne, Zeug, Ich, Post
-- [x] Jedes Bild mit mindestens zwei Klebestreifen an wechselnden Stellen
+- [x] Jedes Bild mit mindestens zwei Klebestreifen an den Ecken
+- [x] Laschen links, schräg, mit Karton-Textur
 - [x] Papier mit Papier-Textur, mehr Doodles verteilt
 - [x] Daumenkinos: Nase (Startseite) und Glas (vor Kontakt)
 - [x] Über mich mit Foto und winkender Figur

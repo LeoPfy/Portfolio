@@ -77,7 +77,7 @@ function coverAufklappen() {
       })
         .to(".cover__hinweis", { opacity: 0, duration: 0.2 })
         .to(".cover__gummi", { x: 60, rotation: 25, opacity: 0, duration: 0.35, ease: "back.in(2)" }, 0)
-        .to(".cover__deckel", { rotationY: -165, duration: 1.1, ease: "power2.inOut" }, 0.25)
+        .to(".cover__deckel", { rotationY: 165, duration: 1.1, ease: "power2.inOut" }, 0.25)
         .to(cover, { opacity: 0, duration: 0.3 }, "-=0.3");
       // Sicherheitsnetz, falls der Browser Animationen pausiert
       setTimeout(() => { html.classList.remove("mit-cover"); fertig(); }, 2500);
@@ -174,10 +174,10 @@ function schraeglage(slug, max = 3) {
 }
 
 // Klebestreifen: jedes Bild hat mindestens zwei, an wechselnden Stellen.
-// ol = oben links, or = oben rechts, ul = unten links, ur = unten rechts, o = oben, u = unten
+// ol = oben links, or = oben rechts, ul = unten links, ur = unten rechts (immer an den Ecken)
 const KLEBE_MUSTER = [
-  ["ol", "ur"], ["or", "ul"], ["o", "u"], ["ol", "or"],
-  ["ul", "ur", "o"], ["or", "ul", "u"], ["ol", "or", "u"], ["o", "ur"],
+  ["ol", "ur"], ["or", "ul"], ["ol", "or"], ["ul", "ur"],
+  ["ol", "or", "ur"], ["ol", "ul", "ur"], ["or", "ul", "ur"], ["ol", "or", "ul"],
 ];
 function klebebaender(schluessel) {
   let h = 0;
@@ -212,7 +212,7 @@ function zettel(p, i, unordentlich = false) {
 
 // ---------- Startseite: die neusten Arbeiten als Collage ----------
 // Die ersten Projekte in data/projekte.json sind die neusten.
-async function neusteArbeiten(anzahl = 6) {
+async function neusteArbeiten(anzahl = 3) {
   const collage = document.querySelector(".collage");
   const projekte = (await ladeProjekte()).slice(0, anzahl);
   projekte.forEach((p, i) => collage.append(zettel(p, i, true)));

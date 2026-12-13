@@ -21,7 +21,7 @@ Die Webseite ist **ein Skizzenbuch, das lebt**: liniertes Papier, eingeklebte Ar
 ## Buch-Gefühl (Mix aus Buch und Scrollen)
 
 - **Cover:** Beim ersten Besuch liegt ein geschlossenes Skizzenbuch da. Der Umschlag klappt auf.
-- **Register-Laschen rechts:** Zettel, die seitlich aus dem Buch ragen – das ist die Navigation. Klick = blättert dorthin.
+- **Register-Laschen links:** schräge Zettel mit Karton-Textur, die zwischen den Seiten herausragen – das ist die Navigation. Klick = blättert dorthin.
 - **Übergänge:** Beim Seitenwechsel malt ein roter Kritzelstrich den Bildschirm voll und gibt die neue Seite frei – wie Umblättern.
 - **Dazwischen** wird ganz normal gescrollt.
 
@@ -38,7 +38,7 @@ Die Webseite ist **ein Skizzenbuch, das lebt**: liniertes Papier, eingeklebte Ar
 
 | Lasche | Seite | Inhalt |
 |---|---|---|
-| **Vorne** | `index.html` | Cover klappt auf → „Leo Pfyl“ zeichnet sich selbst → Daumenkino „Nase“ → **„Frisch aus dem Heft“**: die neusten Arbeiten als Collage (höchstens zwei nebeneinander, schräg, mit mindestens zwei Klebestreifen) → zeigende Figur + „Mehr anzeigen“ |
+| **Vorne** | `index.html` | Cover klappt auf → „Leo Pfyl“ zeichnet sich selbst → Daumenkino „Nase“ → **„Frisch aus dem Heft“**: die drei neusten Arbeiten als Collage (schräg, mit mindestens zwei Klebestreifen an den Ecken) → zeigende Figur + „Mehr anzeigen“ |
 | **Zeug** | `projekte.html` | alle Projekte, Filter nach Kategorie |
 | **Ich** | `ich.html` | **„Das bin ich (in echt)“**: Foto, Text, Hallo-Figur, die winkt |
 | **Post** | `post.html` | Daumenkino „Glas“ → **„Hier findest du mich“**: Instagram und LinkedIn (keine Mail, kein Formular) |
