@@ -32,7 +32,7 @@ Die Webseite ist **ein Skizzenbuch, das lebt**: liniertes Papier, eingeklebte Ar
 | **Start** | Startseite |
 | **Werke** | alle Projekte |
 | **Ich** | Über mich |
-| **Hallo** | Kontakt |
+| **Kontakt** | Instagram und LinkedIn |
 
 ## Seiten (kein Onepager)
 
@@ -41,7 +41,7 @@ Die Webseite ist **ein Skizzenbuch, das lebt**: liniertes Papier, eingeklebte Ar
 | **Start** | `index.html` | Cover klappt auf → „Leo Pfyl“ zeichnet sich selbst → Daumenkino „Nase“ → **„Frisch aus dem Heft“**: die drei neusten Arbeiten als Collage (schräg, mit mindestens zwei Klebestreifen an den Ecken) → zeigende Figur + „Zeig mir alles“ |
 | **Werke** | `projekte.html` | alle Projekte, Filter nach Kategorie |
 | **Ich** | `ich.html` | **„Das bin ich (in echt)“**: Foto, Text, Hallo-Figur, die winkt |
-| **Hallo** | `post.html` | Daumenkino „Glas“ → **„Hier findest du mich“**: Instagram und LinkedIn (keine Mail, kein Formular) |
+| **Kontakt** | `post.html` | Daumenkino „Glas“ → **„Hier findest du mich“**: Instagram und LinkedIn (keine Mail, kein Formular) |
 
 Auf jeder Seite: **Footer** mit der zeichnenden Figur.
 

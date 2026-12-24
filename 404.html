@@ -7,11 +7,7 @@
   <meta name="robots" content="noindex">
   <!-- Absolute Pfade (/…), weil diese Seite unter jeder falschen Adresse erscheinen kann -->
   <link rel="stylesheet" href="/css/style.css">
-  <script>
-    document.documentElement.classList.add("js");
-    // Umblättern: kommt man über "zurück" hierher, klappt die Seite herein
-    try { var b = sessionStorage.getItem("blaettern"); sessionStorage.removeItem("blaettern"); if (b === "zurueck") document.documentElement.classList.add("blaettern-zurueck"); } catch (e) {}
-  </script>
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
@@ -26,7 +22,7 @@
     <a class="lasche" href="/index.html">Start</a>
     <a class="lasche" href="/projekte.html">Werke</a>
     <a class="lasche" href="/ich.html">Ich</a>
-    <a class="lasche" href="/post.html">Hallo</a>
+    <a class="lasche" href="/post.html">Kontakt</a>
   </nav>
 
   <div class="seite">   <!-- das Blatt: Inhalt und Fuss liegen beide drauf -->

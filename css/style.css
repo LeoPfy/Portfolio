@@ -49,7 +49,7 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-y: scroll; }   /* Scrollbalken immer da: alle Seiten gleich breit, nichts springt beim Umblättern */
 
 body {
   margin: 0;
@@ -177,7 +177,7 @@ img { max-width: 100%; height: auto; display: block; }
 .lasche:nth-of-type(1) { --lage: 3; --farbe: #fbe3df; --kipp: 5deg;    --tiefe: 0.1rem; --hoch: 0.7rem;  --form: 0 22px 8px 0 / 0 14px 10px 0;  margin-top: 0; }
 .lasche:nth-of-type(2) { --lage: 2; --farbe: #fff6c8; --kipp: -3.5deg; --tiefe: 0.6rem; --hoch: 1.05rem; --form: 0 8px 24px 0 / 0 10px 30px 0;  margin-top: 3.5rem; --breiter: 0.6rem; }
 .lasche:nth-of-type(3) { --lage: 5; --farbe: #dff0e4; --kipp: 2deg;    --tiefe: 0.3rem; --hoch: 0.65rem; --form: 0 30px 30px 0;  margin-top: 4.5rem; --breiter: 0.5rem; }
-.lasche:nth-of-type(4) { --lage: 4; --farbe: #e2ebf7; --kipp: -6deg;   --tiefe: 0.8rem; --hoch: 0.95rem; --form: 0 6px 16px 0 / 0 6px 22px 0;   margin-top: 3.8rem; }
+.lasche:nth-of-type(4) { --lage: 4; --farbe: #e2ebf7; --kipp: -6deg;   --tiefe: 0rem;   --hoch: 0.95rem; --form: 0 6px 16px 0 / 0 6px 22px 0;   margin-top: 3.8rem; }
 
 /* Beim Hover wird die Lasche ein Stück aus dem Buch gezogen
    (der Schnitt wandert mit, damit sie an der Seitenkante bleibt) */
@@ -451,12 +451,15 @@ html.js .randkritzel.ist-gezeichnet { clip-path: inset(0 0 0 0); }
 
 .ich {
   display: grid;
-  grid-template-columns: minmax(200px, 340px) 1fr 180px;
-  grid-template-areas: "titel titel titel" "foto text figur";
-  gap: var(--zeile) 3rem;
+  /* links Foto und Figur, rechts der Titel und direkt darunter der Text; alles rückt nach rechts */
+  grid-template-columns: minmax(200px, 340px) minmax(0, 40rem);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas: "foto titel" "foto text" "figur text";
+  justify-content: end;
+  gap: 0 4rem;
   align-items: start;
 }
-.ich .notiz { grid-area: titel; justify-self: center; }
+.ich .notiz { grid-area: titel; justify-self: start; }
 
 .foto {
   grid-area: foto;
@@ -468,7 +471,7 @@ html.js .randkritzel.ist-gezeichnet { clip-path: inset(0 0 0 0); }
   transform: rotate(-3deg);
 }
 .ich__text { grid-area: text; max-width: 38rem; }
-.ich__figur-box { grid-area: figur; align-self: end; }
+.ich__figur-box { grid-area: figur; justify-self: center; width: 180px; margin-top: calc(var(--zeile) * 2); }
 .ich__figur { width: 100%; cursor: pointer; }
 .ich__hinweis {
   margin: 0;
@@ -549,7 +552,7 @@ html.js .randkritzel.ist-gezeichnet { clip-path: inset(0 0 0 0); }
   cursor: pointer;
 }
 html.mit-cover .cover { display: flex; }
-html.mit-cover body { overflow: hidden; }
+html.mit-cover { overflow: hidden; }
 
 .cover__deckel {
   position: absolute;
@@ -584,14 +587,14 @@ html.mit-cover body { overflow: hidden; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-  padding: 1.5rem 2.5rem 1.25rem;
+  gap: clamp(0.5rem, 1.5vw, 1.25rem);
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 6vw, 5.5rem) clamp(1.75rem, 3.5vw, 3rem);
   background: var(--papier);
   transform: rotate(-2deg);
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
 }
-.cover__titel { font-family: var(--schrift-hand); font-size: 2rem; line-height: 1.1; }
-.cover__name { font-size: 1rem; letter-spacing: 0.2em; text-transform: uppercase; }
+.cover__titel { font-family: var(--schrift-hand); font-size: clamp(3.2rem, 9vw, 8rem); line-height: 1.1; }
+.cover__name { font-family: var(--schrift-hand); font-size: clamp(1.8rem, 4vw, 3.5rem); line-height: 1.1; }
 
 /* rotes Gummiband, das das Buch zuhält */
 .cover__gummi {
@@ -838,7 +841,7 @@ html.mit-cover body { overflow: hidden; }
   .lasche, .lasche:hover { clip-path: none; }
   .blatt { display: none; }
 
-  .ich { grid-template-columns: 1fr; grid-template-areas: "titel" "foto" "text" "figur"; }
+  .ich { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "titel" "foto" "text" "figur"; justify-content: stretch; gap: var(--zeile); }
   .ich__figur { width: 140px; }
   .foto { max-width: 280px; }
 
@@ -855,7 +858,7 @@ html.mit-cover body { overflow: hidden; }
 .zeug .zeug__liste { text-align: left; }
 
 /* ---------- Ich: Text grösser und weiter rechts ---------- */
-.ich__text { font-size: 1.3rem; line-height: calc(var(--zeile) * 1.25); padding-left: 3rem; max-width: 40rem; }
+.ich__text { font-size: 1.3rem; line-height: calc(var(--zeile) * 1.25); max-width: 40rem; }
 .ich__text p { margin: 0 0 var(--zeile); }
 
 /* ---------- Hallo: alles mittig ---------- */
@@ -880,19 +883,19 @@ html.mit-cover body { overflow: hidden; }
 .post { padding-top: calc(var(--zeile) * 7); }
 
 /* ---------- Umblättern ---------- */
-/* leeres Blatt unter der Seite, die gerade umgeblättert wird */
-.blatt-unten {
+/* die neue Seite, unsichtbar vorgeladen; beim Umblättern liegt sie unter dem Blatt */
+.blatt-vorschau {
   position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: var(--register-breite);
+  inset: 0;
+  overflow: hidden;
   z-index: 1;
+  opacity: 0;
   pointer-events: none;
 }
-/* nach "zurück": bis das Skript übernimmt, ist die neue Seite noch versteckt */
-html.blaettern-zurueck .seite { visibility: hidden; }
-html.blaettern-zurueck body { background-color: var(--papier); }
+.blatt-vorschau.ist-sichtbar { opacity: 1; }
+/* was man beim Umblättern sieht, ist schon fertig gezeichnet */
+html.js .blatt-vorschau .notiz::after,
+html.js .blatt-vorschau .randkritzel { transition: none; }
 /* die umblätternde Seite: eine Kette aus Streifen, die nacheinander abknicken */
 .blaetter-buehne {
   position: fixed;
@@ -913,7 +916,7 @@ html.blaettern-zurueck body { background-color: var(--papier); }
 }
 .blaetter-ausschnitt {
   position: absolute;
-  inset: 0;
+  inset: 0 -1px 0 0;             /* 1px Überlappung, sonst sieht man feine Linien zwischen den Streifen */
   overflow: hidden;
   backface-visibility: hidden;   /* die Rückseite ist leer: man sieht das Blatt darunter */
 }

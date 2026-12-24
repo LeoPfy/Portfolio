@@ -10,7 +10,6 @@
   <!-- Beim ersten Besuch liegt das geschlossene Skizzenbuch da. -->
   <script>
     document.documentElement.classList.add("js");
-    try { var b = sessionStorage.getItem("blaettern"); sessionStorage.removeItem("blaettern"); if (b === "zurueck") document.documentElement.classList.add("blaettern-zurueck"); } catch (e) {}
     try {
       if (!sessionStorage.getItem("cover-gesehen")) document.documentElement.classList.add("mit-cover");
     } catch (e) {}
@@ -30,7 +29,7 @@
     <div class="cover__deckel">
       <div class="cover__vorne">
         <div class="cover__etikett">
-          <span class="cover__titel">Skizzenbuch</span>
+          <span class="cover__titel">Portfolio</span>
           <span class="cover__name">Leo Pfyl</span>
         </div>
         <span class="cover__gummi"></span>
@@ -46,7 +45,7 @@
     <a class="lasche ist-aktiv" href="index.html" aria-current="page">Start</a>
     <a class="lasche" href="projekte.html">Werke</a>
     <a class="lasche" href="ich.html">Ich</a>
-    <a class="lasche" href="post.html">Hallo</a>
+    <a class="lasche" href="post.html">Kontakt</a>
   </nav>
 
   <div class="seite">   <!-- das Blatt: Inhalt und Fuss liegen beide drauf -->
@@ -75,7 +74,7 @@
         <p class="daumenkino__notiz" data-von="0.05" data-bis="0.45" style="--x: 58%; --y: 18%; --r: 6deg">*schnüff schnüff*</p>
         <p class="daumenkino__notiz" data-von="0.5" data-bis="0.72" style="--x: 70%; --y: 30%; --r: -8deg">Hä?!</p>
         <p class="daumenkino__notiz ist-gross" data-von="0.74" data-bis="0.88" style="--x: 72%; --y: 38%; --r: 10deg">PLOPP!</p>
-        <a class="daumenkino__notiz ist-link" href="#zeug" data-von="0.9" data-bis="1.01" style="--x: 20%; --y: 78%; --r: -3deg">
+        <a class="daumenkino__notiz ist-link" href="#zeug" data-von="0.9" data-bis="1.01" style="--x: 86%; --y: 36%; --r: -3deg">
           Folg der Nase
           <img src="assets/img/deko/pfeil-einfach.png" alt="">
         </a>
@@ -128,6 +127,7 @@
 
   <script src="js/vendor/gsap.min.js"></script>
   <script src="js/vendor/ScrollTrigger.min.js"></script>
+  <script src="js/vendor/Flip.min.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

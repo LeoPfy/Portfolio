@@ -2,6 +2,14 @@
 // Skizzenbuch – Animationen
 // ==========================================================================
 
+// Timer und Scroll-Horcher der offenen Seite: werden beim Umblättern abgeräumt
+let beimVerlassen = [];
+
+function imBild(el) {
+  const r = el.getBoundingClientRect();
+  return r.top < innerHeight && r.bottom > 0;
+}
+
 // ---------- Line Boil ----------
 // Alle Elemente mit filter: url(#boil-0) bekommen reihum leicht andere
 // Verzerrungen. So "zittern" die Linien wie bei einer gezeichneten Animation.
@@ -10,10 +18,11 @@ function lineBoil() {
     (el) => getComputedStyle(el).filter.includes("boil")
   );
   let bild = 0;
-  setInterval(() => {
+  const timer = setInterval(() => {
     bild = (bild + 1) % 3;
     elemente.forEach((el) => (el.style.filter = `url(#boil-${bild})`));
   }, 140);
+  beimVerlassen.push(() => clearInterval(timer));
 }
 
 // ---------- Bildfolge laden ----------
@@ -27,13 +36,16 @@ function ladeFrames(ordner, anzahl) {
     bilder.push(img);
   }
   // Warten, bis jedes Bild geladen ist (oder fehlgeschlagen – dann hängt nichts)
-  const geladen = (img) => img.complete ? Promise.resolve() : new Promise((fertig) => { img.onload = img.onerror = fertig; });
-  return Promise.all(bilder.map(geladen)).then(() => bilder);
+  return Promise.all(bilder.map(bildGeladen)).then(() => bilder);
+}
+function bildGeladen(img) {
+  if (img.complete) return Promise.resolve();
+  return new Promise((fertig) => ["load", "error"].forEach((e) => img.addEventListener(e, fertig, { once: true })));
 }
 
 // ---------- Der Name zeichnet sich selbst ----------
-async function schriftzug() {
-  const canvas = document.querySelector(".schriftzug__canvas");
+async function schriftzug(seite) {
+  const canvas = seite.querySelector(".schriftzug__canvas");
   const ctx = canvas.getContext("2d");
   const frames = await ladeFrames("assets/img/marke/schriftzug", 101);
 
@@ -56,7 +68,7 @@ async function schriftzug() {
 }
 
 // ---------- Cover ----------
-// Beim ersten Besuch: Gummiband springt weg, der Umschlag klappt nach links auf.
+// Beim ersten Besuch: der Umschlag klappt mitsamt dem roten Band nach links auf.
 // Geht nur auf, wenn man draufklickt (oder Enter / Leertaste drückt).
 function coverAufklappen() {
   const html = document.documentElement;
@@ -77,8 +89,7 @@ function coverAufklappen() {
         },
       })
         .to(".cover__hinweis", { opacity: 0, duration: 0.2 })
-        .to(".cover__gummi", { x: 60, rotation: 25, opacity: 0, duration: 0.35, ease: "back.in(2)" }, 0)
-        .to(".cover__deckel", { rotationY: -165, duration: 1.1, ease: "power2.inOut" }, 0.25)
+        .to(".cover__deckel", { rotationY: -165, duration: 1.1, ease: "power2.inOut" }, 0.1)
         .to(cover, { opacity: 0, duration: 0.3 }, "-=0.3");
       // Sicherheitsnetz, falls der Browser Animationen pausiert
       setTimeout(() => { html.classList.remove("mit-cover"); fertig(); }, 2500);
@@ -89,24 +100,49 @@ function coverAufklappen() {
 }
 
 // ---------- Startseite: Ablauf ----------
-async function intro() {
-  await coverAufklappen();
-  await schriftzug();
+// Der Name zeichnet sich nur beim ersten Mal. Blättert man später zurück, steht er schon da.
+let nameSteht = false;
+async function nameHinstellen(seite) {
+  const canvas = seite.querySelector(".schriftzug__canvas");
+  const bild = new Image();
+  bild.src = "assets/img/marke/schriftzug/101.png";   // das letzte Bild der Zeichnung
+  await bildGeladen(bild);
+  canvas.width = bild.naturalWidth;
+  canvas.height = bild.naturalHeight;
+  canvas.getContext("2d").drawImage(bild, 0, 0);
+  seite.querySelector(".vorne__untertitel").style.opacity = 1;
+  seite.querySelector(".scroll-hinweis").style.opacity = 1;
+}
 
-  gsap.to(".vorne__untertitel", { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" });
-  gsap.to(".scroll-hinweis", { opacity: 1, duration: 0.6, delay: 0.8 });
+async function intro(seite) {
+  if (nameSteht) return;
+  nameSteht = true;
+  await coverAufklappen();
+  await schriftzug(seite);
+
+  gsap.to(seite.querySelector(".vorne__untertitel"), { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" });
+  gsap.to(seite.querySelector(".scroll-hinweis"), { opacity: 1, duration: 0.6, delay: 0.8 });
 }
 
 // ---------- Daumenkino ----------
 // Der Abschnitt ist höher als der Bildschirm, die Bühne darin bleibt per
 // CSS (position: sticky) stehen. Der Scroll-Fortschritt durch den Abschnitt
 // bestimmt, welches Frame gezeigt wird – vorwärts wie rückwärts.
-function daumenkinos() {
-  gsap.registerPlugin(ScrollTrigger);
-
-  document.querySelectorAll(".daumenkino").forEach((kino) => {
+// Vorbereiten: Höhe setzen und das erste Bild zeigen
+function daumenkinosAufbauen(seite) {
+  return Promise.all([...seite.querySelectorAll(".daumenkino")].map(async (kino) => {
     // Scroll-Strecke: Bildschirmhöhe + data-strecke (in Prozent der Bildschirmhöhe)
     kino.style.height = `calc(100vh + ${kino.dataset.strecke}vh)`;
+    const canvas = kino.querySelector(".daumenkino__canvas");
+    const [bild] = await ladeFrames(kino.dataset.frames, 1);
+    if (!bild.naturalWidth) return;
+    canvas.width = bild.naturalWidth;
+    canvas.height = bild.naturalHeight;
+    canvas.getContext("2d").drawImage(bild, 0, 0);
+  }));
+}
+function daumenkinos(seite) {
+  seite.querySelectorAll(".daumenkino").forEach((kino) => {
     const canvas = kino.querySelector(".daumenkino__canvas");
     const ctx = canvas.getContext("2d");
     const notizen = kino.querySelectorAll(".daumenkino__notiz");
@@ -212,17 +248,17 @@ function zettel(p, i, unordentlich = false) {
 
 // ---------- Startseite: die neusten Arbeiten als Collage ----------
 // Die ersten Projekte in data/projekte.json sind die neusten.
-async function neusteArbeiten(anzahl = 3) {
-  const collage = document.querySelector(".collage");
+async function neusteArbeiten(seite, anzahl = 3) {
+  const collage = seite.querySelector(".collage");
   const projekte = (await ladeProjekte()).slice(0, anzahl);
   projekte.forEach((p, i) => collage.append(zettel(p, i, true)));
 }
 
 // ---------- Projekte-Seite: eingeklebte Karten + Filter ----------
-async function projektListe() {
-  const liste = document.querySelector(".zeug__liste");
-  const reiter = document.querySelector(".filter-reiter");
-  const leer = document.querySelector(".zeug__leer");
+async function projektListe(seite, url) {
+  const liste = seite.querySelector(".zeug__liste");
+  const reiter = seite.querySelector(".filter-reiter");
+  const leer = seite.querySelector(".zeug__leer");
   const projekte = await ladeProjekte();
 
   projekte.forEach((p, i) => liste.append(zettel(p, i)));
@@ -241,7 +277,7 @@ async function projektListe() {
   });
 
   // Gewählte Kategorie auch in der Adresse merken (?kategorie=Animation)
-  const start = new URLSearchParams(location.search).get("kategorie");
+  const start = url.searchParams.get("kategorie");
   if (start && kategorien.includes(start)) filtern(start, false);
 
   reiter.addEventListener("click", (e) => {
@@ -251,9 +287,10 @@ async function projektListe() {
 
   function filtern(kategorie, animiert) {
     reiter.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.kategorie === kategorie));
-    const url = new URL(location);
-    kategorie === "Alles" ? url.searchParams.delete("kategorie") : url.searchParams.set("kategorie", kategorie);
-    history.replaceState(null, "", url);
+    if (animiert) {
+      kategorie === "Alles" ? url.searchParams.delete("kategorie") : url.searchParams.set("kategorie", kategorie);
+      history.replaceState(null, "", url);
+    }
 
     const zettel = [...liste.children];
     const zustand = animiert ? Flip.getState(zettel) : null;
@@ -275,11 +312,11 @@ async function projektListe() {
 }
 
 // ---------- Projekt-Detailseite ----------
-async function projektDetail() {
+async function projektDetail(blatt, url) {
   const projekte = await ladeProjekte();
-  const slug = new URLSearchParams(location.search).get("p");
+  const slug = url.searchParams.get("p");
   const index = projekte.findIndex((p) => p.slug === slug);
-  const seite = document.querySelector(".projekt");
+  const seite = blatt.querySelector(".projekt");
 
   if (index < 0) {
     seite.querySelector(".projekt__titel").textContent = "Seite rausgerissen";
@@ -290,7 +327,7 @@ async function projektDetail() {
   }
 
   const p = projekte[index];
-  document.title = `${p.titel} – Leo Pfyl`;
+  blatt.dataset.titel = `${p.titel} – Leo Pfyl`;
   seite.querySelector(".projekt__titel").textContent = p.titel;
   seite.querySelector(".projekt__notiz").textContent = p.notiz;
 
@@ -368,9 +405,11 @@ function winkFigur(img) {
   return figur;
 }
 
-function ichFigur() {
+function ichFigur(seite) {
   // winkt die ganze Zeit
-  winkFigur(document.querySelector(".ich__figur")).start();
+  const figur = winkFigur(seite.querySelector(".ich__figur"));
+  figur.start();
+  beimVerlassen.push(figur.stopp);
 }
 
 // ---------- Kritzeleien ----------
@@ -385,10 +424,10 @@ const KRITZEL_FORMAT = {
   "pfeil-feder": "446 / 520", "pfeil-kringel-1": "511 / 520", "pfeil-kringel-2": "411 / 520",
   "kreis-kurz": "520 / 222", "kreis-lang": "520 / 196",
 };
-function kritzelVorbereiten() {
+function kritzelVorbereiten(seite) {
   const skript = document.querySelector('script[src*="main.js"]');
   const basis = skript.src.replace(/js\/main\.js.*$/, "");
-  document.querySelectorAll("[data-k]").forEach((el) => {
+  seite.querySelectorAll("[data-k]").forEach((el) => {
     const k = el.dataset.k;
     const datei = /^(pfeil|kreis)/.test(k) ? k : "doodle-" + k;
     const bild = `url("${basis}assets/img/deko/${datei}.png")`;
@@ -470,10 +509,10 @@ function tuscheSpur() {
 // ---------- Kritzeleien zeichnen sich selbst ----------
 // Unterstreichungen der Notizen und Randkritzel werden gezeichnet,
 // sobald sie ins Bild kommen.
-function kritzeln() {
+function kritzeln(seite) {
   // Bewusst über die Position im Fenster und nicht mit IntersectionObserver:
   // die Randkritzel sind per clip-path unsichtbar und würden sonst nie "gesehen".
-  const offen = new Set(document.querySelectorAll(".notiz, .randkritzel"));
+  const offen = new Set(seite.querySelectorAll(".notiz:not(.ist-gezeichnet), .randkritzel:not(.ist-gezeichnet)"));
   function pruefen() {
     offen.forEach((el) => {
       const r = el.getBoundingClientRect();
@@ -485,14 +524,15 @@ function kritzeln() {
     if (!offen.size) removeEventListener("scroll", pruefen);
   }
   addEventListener("scroll", pruefen, { passive: true });
+  beimVerlassen.push(() => removeEventListener("scroll", pruefen));
   pruefen();
 }
 
 // ---------- Bilder werden hingeklebt ----------
 // Beim Scrollen fallen Bilder leicht schräg aufs Papier, dann klatscht das Klebeband drauf.
-function hinkleben() {
-  gsap.registerPlugin(ScrollTrigger);
-  document.querySelectorAll(".foto, .zettel, .eingeklebt:not(.zettel__bild)").forEach((el) => {
+function hinkleben(seite, umgeblaettert) {
+  seite.querySelectorAll(".foto, .zettel, .eingeklebt:not(.zettel__bild)").forEach((el) => {
+    if (umgeblaettert && imBild(el)) return;   // klebt schon, man hat es beim Umblättern gesehen
     const band = el.querySelectorAll(".klebeband");
     gsap.timeline({ scrollTrigger: { trigger: el, start: "top 88%", once: true } })
       .from(el, { y: -50, rotation: 9, scale: 1.08, opacity: 0, duration: 0.6, ease: "back.out(1.4)" })
@@ -516,42 +556,96 @@ async function fehlerKino() {
   }, 1000 / Number(canvas.dataset.fps));
 }
 
+// ---------- Eine Seite aufbauen und starten ----------
+// Aufbauen: alles, was die Seite zum Anschauen braucht (geht auch, wenn sie noch unsichtbar bereitliegt)
+function aufbauen(seite, url) {
+  kritzelVorbereiten(seite);
+  const teile = [daumenkinosAufbauen(seite)];
+  if (seite.querySelector(".schriftzug") && nameSteht) teile.push(nameHinstellen(seite));
+  if (seite.querySelector(".collage")) teile.push(neusteArbeiten(seite));
+  if (seite.querySelector(".zeug__liste")) teile.push(projektListe(seite, url));
+  if (seite.querySelector(".projekt")) teile.push(projektDetail(seite, url));
+  return Promise.all(teile);
+}
+
+// Starten: Bewegung und alles, was aufs Scrollen reagiert (erst, wenn die Seite wirklich offen ist)
+function starten(seite, umgeblaettert) {
+  if (seite.dataset.titel) document.title = seite.dataset.titel;
+  lineBoil();
+  kritzeln(seite);
+  daumenkinos(seite);
+  hinkleben(seite, umgeblaettert);
+  if (seite.querySelector(".schriftzug")) intro(seite);
+  if (seite.querySelector(".ich__figur")) ichFigur(seite);
+  if (seite.querySelector(".fehlerseite__kino")) fehlerKino();
+  ScrollTrigger.refresh();
+}
+
 // ---------- Umblättern zwischen den Seiten ----------
-// Klick auf eine Lasche weiter hinten: die Seite biegt sich und klappt am Buchrücken (links) weg.
-// Klick auf eine Lasche weiter vorne: die neue Seite klappt gebogen von links wieder aufs Heft.
+// Es wird nie neu geladen: die neue Seite wird im Hintergrund geholt und unsichtbar aufgebaut,
+// sobald die Maus auf einem Link ist. Nach dem Umblättern wird genau dieses Blatt zur offenen Seite.
+// Weiter hinten im Heft: das aktuelle Blatt klappt links weg, darunter liegt die neue Seite.
+// Weiter vorne: die neue Seite klappt von links über die aktuelle.
 // Damit es flüssig läuft, wird nur der sichtbare Ausschnitt bewegt: er wird in schmale Streifen
-// zerlegt, die aneinanderhängen wie Glieder. Jeder Streifen knickt ein bisschen mehr ab,
-// so sieht das Blatt gebogen aus. Die Richtung merkt sich sessionStorage für die nächste Seite.
+// zerlegt, die aneinanderhängen wie Glieder. Jeder knickt ein bisschen mehr ab = Biegung.
+const PLATZ_IM_HEFT = { "index.html": 0, "projekte.html": 1, "projekt.html": 1.5, "ich.html": 2, "post.html": 3 };
+
 function blaettern() {
-  const html = document.documentElement;
-  const seite = document.querySelector(".seite");
+  let seite = document.querySelector(".seite");
   const laschen = [...document.querySelectorAll(".lasche")];
-  if (!seite || !laschen.length) return;
+  const datei = (url) => url.pathname.split("/").pop() || "index.html";
+  const platz = (url) => PLATZ_IM_HEFT[datei(url)];
+  // Fehlerseite und Unbekanntes: normale Links
+  if (!seite || seite.querySelector(".fehlerseite__kino") || platz(new URL(location)) === undefined) return;
 
   const DAUER = 700;
   const STREIFEN = 6;
+  const pause = (ms) => new Promise((fertig) => setTimeout(fertig, ms));
+  let offen = new URL(location);   // die Adresse der aufgeschlagenen Seite
+  let laeuft = false;
 
-  // leeres Blatt unter der Seite, damit beim Umblättern Papier statt Tisch zu sehen ist
-  function blattDarunter() {
-    const blatt = document.createElement("div");
-    blatt.className = "blatt-unten";
-    const stil = getComputedStyle(seite);
-    blatt.style.backgroundColor = stil.backgroundColor;
-    blatt.style.backgroundImage = stil.backgroundImage;
-    blatt.style.backgroundSize = stil.backgroundSize;
-    document.body.prepend(blatt);
-    return blatt;
+  // ----- neue Seite holen und unsichtbar aufbauen -----
+  let vorschau = null;   // { ziel, huelle, bereit }
+  function vorladen(ziel) {
+    if (vorschau?.ziel === ziel) return vorschau;
+    vorschau?.huelle.remove();
+    const huelle = document.createElement("div");
+    huelle.className = "blatt-vorschau";
+    huelle.inert = true;
+    document.body.prepend(huelle);
+
+    async function holen() {
+      const antwort = await fetch(ziel);
+      if (!antwort.ok) throw new Error(`Seite nicht gefunden: ${ziel}`);
+      const doc = new DOMParser().parseFromString(await antwort.text(), "text/html");
+      const neu = document.importNode(doc.querySelector(".seite"), true);
+      neu.dataset.titel = doc.title;
+      huelle.append(neu);
+      await aufbauen(neu, new URL(ziel));
+      // was gleich zu sehen ist, soll schon geladen und gezeichnet sein
+      neu.querySelectorAll(".notiz, .randkritzel").forEach((el) => imBild(el) && el.classList.add("ist-gezeichnet"));
+      const bilder = [...neu.querySelectorAll("img")].filter(imBild);
+      bilder.forEach((b) => (b.loading = "eager"));
+      await Promise.race([Promise.all(bilder.map(bildGeladen)), pause(1200)]);
+      return neu;
+    }
+    const bereit = holen();
+    bereit.catch(() => { if (vorschau?.huelle === huelle) vorschau = null; huelle.remove(); });
+    return (vorschau = { ziel, huelle, bereit });
   }
 
-  // den sichtbaren Teil der Seite als Kette von Streifen nachbauen
-  function streifenBauen() {
+  // den sichtbaren Teil einer Seite als Kette von Streifen nachbauen
+  async function streifenBauen(quelle, scroll) {
     const r = seite.getBoundingClientRect();
     const breite = r.width / STREIFEN;
     const papier = getComputedStyle(seite);
     const buehne = document.createElement("div");
     buehne.className = "blaetter-buehne";
+    buehne.inert = true;
     buehne.style.left = `${r.left}px`;
     buehne.style.width = `${r.width}px`;
+    buehne.style.visibility = "hidden";
+    const gemalt = quelle.querySelectorAll("canvas");
     const glieder = [];
     let eltern = buehne;
     for (let k = 0; k < STREIFEN; k++) {
@@ -561,17 +655,16 @@ function blaettern() {
       glied.style.width = `${breite}px`;
       const ausschnitt = document.createElement("div");
       ausschnitt.className = "blaetter-ausschnitt";
-      const kopie = seite.cloneNode(true);
+      const kopie = quelle.cloneNode(true);
       kopie.classList.add("blaetter-kopie");
       kopie.style.left = `${-k * breite}px`;
       kopie.style.width = `${r.width}px`;
       // gezeichnete Canvas (Schriftzug, Daumenkino) mitnehmen
-      const alt = seite.querySelectorAll("canvas");
       kopie.querySelectorAll("canvas").forEach((c, i) => {
-        if (!alt[i] || !alt[i].width) return;
-        c.width = alt[i].width;
-        c.height = alt[i].height;
-        c.getContext("2d").drawImage(alt[i], 0, 0);
+        if (!gemalt[i]?.width) return;
+        c.width = gemalt[i].width;
+        c.height = gemalt[i].height;
+        c.getContext("2d").drawImage(gemalt[i], 0, 0);
       });
       const schatten = document.createElement("div");
       schatten.className = "blaetter-schatten";
@@ -589,15 +682,18 @@ function blaettern() {
       eltern = glied;
     }
     document.body.append(buehne);
-    glieder.forEach((g) => (g.ausschnitt.scrollTop = scrollY));   // gleicher Ausschnitt wie auf dem Bildschirm
+    glieder.forEach((g) => (g.ausschnitt.scrollTop = scroll));   // gleicher Ausschnitt wie auf dem Bildschirm
+    // kurz warten, bis die kopierten Bilder da sind, sonst blitzen sie beim Blättern auf
+    const bilder = [...buehne.querySelectorAll("img")].filter(imBild);
+    bilder.forEach((b) => (b.loading = "eager"));
+    await Promise.race([Promise.allSettled(bilder.map((b) => b.decode())), pause(200)]);
     return { buehne, glieder };
   }
 
   // Ablauf von flach (0) bis ganz umgeblättert (1); rückwärts für "zurück"
-  function umblaettern(rueckwaerts) {
-    const { buehne, glieder } = streifenBauen();
-    seite.style.visibility = "hidden";
-    const zeit = { duration: DAUER, easing: "cubic-bezier(.5, .1, .6, .9)", fill: "forwards", direction: rueckwaerts ? "reverse" : "normal" };
+  function bewegen({ buehne, glieder }, rueckwaerts) {
+    buehne.style.visibility = "";
+    const zeit = { duration: DAUER, easing: "cubic-bezier(.5, .1, .6, .9)", fill: "both", direction: rueckwaerts ? "reverse" : "normal" };
     const animationen = glieder.map(({ glied, schatten }, k) => {
       // das erste Glied dreht am Buchrücken, die weiteren knicken zusätzlich ab = Biegung
       // der Buchrücken ist am linken Bildschirmrand: ab 90° ist das Blatt aus dem Bild
@@ -608,44 +704,90 @@ function blaettern() {
         zeit
       );
     });
-    return { buehne, fertig: animationen[0].finished };
+    // Sicherheitsnetz, falls der Browser Animationen pausiert
+    return Promise.race([animationen[0].finished, pause(DAUER + 500)]);
   }
 
-  function aufraeumen() {
-    document.querySelectorAll(".blaetter-buehne, .blatt-unten").forEach((el) => el.remove());
-    seite.style.visibility = "";
-    html.classList.remove("blaettern-zurueck");
+  // das vorbereitete Blatt wird zur offenen Seite, ohne Neuladen
+  function aufschlagen(neu, huelle) {
+    beimVerlassen.forEach((aufraeumen) => aufraeumen());
+    beimVerlassen = [];
+    ScrollTrigger.getAll().forEach((st) => st.kill());
+    seite.replaceWith(neu);
+    huelle.remove();
+    vorschau = null;
+    seite = neu;
+    scrollTo({ top: 0, behavior: "instant" });
+    starten(seite, true);
   }
 
-  // Ankunft nach "zurück": die Seite klappt herein
-  if (html.classList.contains("blaettern-zurueck")) {
-    blattDarunter();
-    const { fertig } = umblaettern(true);
-    html.classList.remove("blaettern-zurueck");
-    fertig.then(aufraeumen);
-    setTimeout(aufraeumen, DAUER + 600);   // Sicherheitsnetz
-  }
-
-  const aktiv = laschen.findIndex((l) => l.classList.contains("ist-aktiv"));
-  laschen.forEach((lasche, i) => {
-    lasche.addEventListener("click", (e) => {
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // neuer Tab usw.: normal
-      if (i === aktiv) return;                                                        // gleiche Seite: normal
-      e.preventDefault();
-      const vor = aktiv === -1 || i > aktiv;
-      try { sessionStorage.setItem("blaettern", vor ? "vor" : "zurueck"); } catch (_) {}
-      const ziel = lasche.href;
-      const weiter = () => (location.href = ziel);
-      if (!vor) return weiter();            // die neue Seite klappt selbst herein
-
-      blattDarunter();
-      umblaettern(false).fertig.then(weiter);
-      setTimeout(weiter, DAUER + 500);      // Sicherheitsnetz, falls der Browser Animationen pausiert
+  async function umblaettern(ziel, neuerEintrag) {
+    laeuft = true;
+    const url = new URL(ziel);
+    laschen.forEach((l, n) => {
+      const an = n === Math.floor(platz(url));
+      l.classList.toggle("ist-aktiv", an);   // Lasche springt sofort nach vorne
+      an ? l.setAttribute("aria-current", "page") : l.removeAttribute("aria-current");
     });
+    const vorwaerts = platz(url) >= platz(offen);
+    const { huelle, bereit } = vorladen(ziel);
+    const neu = await bereit;
+
+    const streifen = vorwaerts ? await streifenBauen(seite, scrollY) : await streifenBauen(neu, 0);
+    if (vorwaerts) {
+      huelle.classList.add("ist-sichtbar");
+      seite.style.visibility = "hidden";
+    }
+    await bewegen(streifen, !vorwaerts);
+
+    if (neuerEintrag) {
+      history.scrollRestoration = "manual";
+      history.pushState(null, "", ziel);
+    }
+    try { sessionStorage.setItem("cover-gesehen", "1"); } catch (_) {}   // das Heft ist ja schon offen
+    offen = url;
+    aufschlagen(neu, huelle);
+    streifen.buehne.remove();
+    laeuft = false;
+  }
+
+  // alle Links auf Seiten im Heft: Laschen, Werke, "Zeig mir alles", "alle Werke", ...
+  function heftLink(e) {
+    const a = e.target.closest?.("a[href]");
+    if (!a || a.target === "_blank") return null;
+    const url = new URL(a.href);
+    return url.origin === location.origin && !url.hash && platz(url) !== undefined ? url : null;
+  }
+  const gleicheSeite = (url) => datei(url) === datei(offen) && url.searchParams.get("p") === offen.searchParams.get("p");
+
+  let timer;
+  const bald = (e) => {
+    clearTimeout(timer);
+    const url = heftLink(e);
+    if (url && !gleicheSeite(url)) timer = setTimeout(() => laeuft || vorladen(url.href), 60);
+  };
+  document.addEventListener("pointerover", bald);
+  document.addEventListener("focusin", bald);
+
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // neuer Tab usw.: normal
+    const url = heftLink(e);
+    if (!url) return;
+    e.preventDefault();
+    if (laeuft) return;
+    clearTimeout(timer);
+    if (gleicheSeite(url)) return scrollTo({ top: 0, behavior: "smooth" });
+    umblaettern(url.href, true).catch(() => (location.href = url.href));   // klappt etwas nicht: normal laden
   });
 
-  // Zurück-Knopf des Browsers holt die Seite aus dem Speicher: dann wieder aufgeschlagen zeigen
-  addEventListener("pageshow", (e) => { if (e.persisted) aufraeumen(); });
+  // Zurück- und Vorwärts-Knopf des Browsers blättern auch
+  addEventListener("popstate", () => {
+    const url = new URL(location);
+    if (gleicheSeite(url)) return;           // nur ein Sprung innerhalb der Seite
+    if (laeuft || platz(url) === undefined) return location.reload();
+    url.hash = "";
+    umblaettern(url.href, false).catch(() => location.reload());
+  });
 }
 
 // ---------- Start ----------
@@ -661,34 +803,14 @@ function seitenStapel() {
   }
 }
 
-blaettern();
+gsap.registerPlugin(ScrollTrigger);
+if (window.Flip) gsap.registerPlugin(Flip);
 seitenStapel();
-kritzelVorbereiten();
-lineBoil();
-kritzeln();
 tuscheSpur();
-if (document.querySelector(".fehlerseite__kino")) fehlerKino();
+blaettern();
+addEventListener("load", () => ScrollTrigger.refresh());   // Bilder geladen: Positionen neu berechnen
 
-// Jede Seite startet nur, was es auf ihr gibt
-if (window.ScrollTrigger) {
-  gsap.registerPlugin(ScrollTrigger);
-  addEventListener("load", () => ScrollTrigger.refresh());   // Bilder geladen: Positionen neu berechnen
-}
-if (document.querySelector(".daumenkino")) daumenkinos();
-if (document.querySelector(".schriftzug")) intro();
-if (document.querySelector(".ich__figur")) {
-  ichFigur();
-  hinkleben();
-}
-if (document.querySelector(".collage")) {
-  // erst wenn die Collage steht: hinkleben und Scroll-Positionen neu berechnen
-  neusteArbeiten().then(() => {
-    hinkleben();
-    ScrollTrigger.refresh();
-  });
-}
-if (document.querySelector(".zeug__liste")) {
-  gsap.registerPlugin(Flip);
-  projektListe().then(hinkleben);
-}
-if (document.querySelector(".projekt")) projektDetail().then(hinkleben);
+const ersteSeite = document.querySelector(".seite");
+aufbauen(ersteSeite, new URL(location))
+  .catch((fehler) => console.error(fehler))                // auch ohne Projektdaten soll der Rest laufen
+  .then(() => starten(ersteSeite, false));
