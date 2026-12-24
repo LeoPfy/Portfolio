@@ -73,12 +73,12 @@ Auf jeder Seite: **Footer** mit der zeichnenden Figur.
 
 Die zeichnende Figur: „Diese Seite gibt’s noch nicht – ich zeichne sie gerade.“
 
-## CMS (kommt, wenn die Seite steht)
+## CMS (unter `/admin/`)
 
 - `leopfyl.ch/admin`, geschützt mit Login
 - Projekte hinzufügen, bearbeiten, löschen, Reihenfolge ändern
 - Felder: Titel, Notiz, Kategorie, Jahr, Beschreibung, Tools, Auftraggeber, Titelbild, Bilder/Videos, Prozess-Skizzen, Reihenfolge (die ersten erscheinen auf der Startseite)
-- Bis das CMS steht, liegen die Projekte in einer eigenen Datendatei – das CMS übernimmt später genau diese Daten
+- Das CMS schreibt die sichtbaren Werke nach `data/projekte.json`, die Webseite liest nur diese Datei
 
 ## Technik
 

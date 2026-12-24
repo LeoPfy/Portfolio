@@ -1,5 +1,6 @@
 # Zugangsdaten – niemals ins Repo
 config.php
+portfolio-config.php
 .env
 *.env
 sftp.json

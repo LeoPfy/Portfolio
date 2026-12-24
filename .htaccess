@@ -1,5 +1,5 @@
 # Interne Dateien und Ordner nicht ausliefern
-<FilesMatch "^(.*\.md|\.gitignore)$">
+<FilesMatch "^(.*\.md|\.gitignore|config.*\.php|portfolio-config\.php)$">
   Require all denied
 </FilesMatch>
 

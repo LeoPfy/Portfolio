@@ -1,12 +1,13 @@
-[
+{
+  "kategorien": ["Animation", "Illustration", "Grafik", "Web", "Anderes"],
+  "projekte": [
   {
     "slug": "nase",
     "titel": "Die Nase",
     "notiz": "die Nase haut ab",
-    "kategorie": "Animation",
+    "kategorien": ["Animation"],
     "jahr": 2026,
     "bild": "assets/img/daumenkino/nase/062.png",
-    "leine": true,
     "beschreibung": "Platzhalter: Eine Figur schnüffelt herum, bis ihre Nase so gross wird, dass sie einfach abploppt und davonrennt. Frame by Frame in Procreate gezeichnet.",
     "tools": "Procreate",
     "bilder": ["assets/img/daumenkino/nase/020.png", "assets/img/daumenkino/nase/075.png", "assets/img/daumenkino/nase/090.png"],
@@ -16,10 +17,9 @@
     "slug": "glas",
     "titel": "Ab ins Glas",
     "notiz": "immer der Nase nach",
-    "kategorie": "Animation",
+    "kategorien": ["Animation"],
     "jahr": 2026,
     "bild": "assets/img/daumenkino/glas/055.png",
-    "leine": true,
     "beschreibung": "Platzhalter: Wieder die Nase – diesmal zieht sie die ganze Figur hinter sich her, direkt gegen ein Glas mit einer Blume.",
     "tools": "Procreate",
     "bilder": ["assets/img/daumenkino/glas/020.png", "assets/img/daumenkino/glas/065.png"]
@@ -28,10 +28,9 @@
     "slug": "hallo",
     "titel": "Hallo!",
     "notiz": "das bin ich, gezeichnet",
-    "kategorie": "Illustration",
+    "kategorien": ["Illustration"],
     "jahr": 2026,
     "bild": "assets/img/figuren/hallo/003.png",
-    "leine": true,
     "beschreibung": "Platzhalter: Selbstporträt als Figur – in drei Posen für diese Webseite.",
     "tools": "Procreate",
     "bilder": ["assets/img/figuren/zeigend.png", "assets/img/figuren/zeichnend.png"]
@@ -40,10 +39,9 @@
     "slug": "kacke",
     "titel": "Volltreffer",
     "notiz": "rastet komplett aus",
-    "kategorie": "Animation",
+    "kategorien": ["Animation"],
     "jahr": 2026,
     "bild": "assets/img/daumenkino/kacke/040.png",
-    "leine": true,
     "beschreibung": "Platzhalter: Ein Vogel trifft, die Figur explodiert vor Wut und wird dabei immer grösser.",
     "tools": "Procreate",
     "bilder": ["assets/img/daumenkino/kacke/010.png", "assets/img/daumenkino/kacke/065.png"]
@@ -52,11 +50,11 @@
     "slug": "zeichnen",
     "titel": "Am Kritzeln",
     "notiz": "Zunge raus, volle Konzentration",
-    "kategorie": "Illustration",
+    "kategorien": ["Illustration"],
     "jahr": 2026,
     "bild": "assets/img/figuren/zeichnend.png",
-    "leine": true,
     "beschreibung": "Platzhalter: So sehe ich aus, wenn ich zeichne.",
     "tools": "Procreate"
   }
-]
+  ]
+}

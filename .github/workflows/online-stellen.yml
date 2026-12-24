@@ -1,0 +1,56 @@
+# Bei jedem Push: zuerst das CMS testen, dann die Webseite auf Hostpoint hochladen
+name: Online stellen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: online-stellen
+
+jobs:
+  testen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: CMS testen (PHP, Datenbank, Login, Upload)
+        run: bash tools/cms-test.sh
+
+  hochladen:
+    needs: testen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dateien der Webseite zusammenstellen
+        run: |
+          mkdir web
+          cp -r admin assets css js *.html .htaccess web/
+      - name: Auf Hostpoint hochladen
+        env:
+          SFTP_BENUTZER: ${{ secrets.HOSTPOINT_BENUTZER }}
+          LFTP_PASSWORD: ${{ secrets.HOSTPOINT_PASSWORT }}
+        run: |
+          if [ -z "$SFTP_BENUTZER" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::error::Die Secrets HOSTPOINT_BENUTZER und HOSTPOINT_PASSWORT fehlen noch."; exit 1
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # Fingerabdruck des Servers fest eintragen, damit das Passwort nie an einen falschen Server geht
+          mkdir -p ~/.ssh
+          echo "orusovez.myhostpoint.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOGlXZc2z9dl6kQJVag/izZtjSP2HHKMYGetsRVhmhBL" >> ~/.ssh/known_hosts
+          # Löscht auf dem Server nie etwas. uploads/ bleibt unberührt,
+          # data/ kommt nur beim allerersten Mal hoch: danach gehört es dem CMS.
+          lftp -c "
+            set cmd:fail-exit yes
+            set net:max-retries 3
+            set net:timeout 30
+            set sftp:auto-confirm no
+            open --user \"$SFTP_BENUTZER\" --env-password sftp://orusovez.myhostpoint.ch
+            mirror -R --parallel=4 --no-perms web www/leopfyl.ch
+            mirror -R --only-missing --no-perms data www/leopfyl.ch/data
+          "

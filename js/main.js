@@ -189,17 +189,32 @@ function daumenkinos(seite) {
 
 // ---------- Projektdaten ----------
 // Alle Projekte stehen in data/projekte.json (später vom CMS gepflegt).
-let projektCache = null;
-function ladeProjekte() {
-  projektCache ??= fetch("data/projekte.json").then((r) => r.json());
-  return projektCache;
+// Kommt man aus dem CMS (?vorschau=…), sind auch versteckte Werke dabei. Das geht nur mit Login.
+const vorschauId = new URLSearchParams(location.search).get("vorschau");
+let datenCache = null;
+function ladeDaten() {
+  const normal = () => fetch("data/projekte.json", { cache: "no-cache" }).then((r) => r.json());
+  datenCache ??= vorschauId
+    ? fetch("admin/vorschau.php").then((r) => (r.ok ? r.json() : normal())).catch(normal)
+    : normal();
+  return datenCache;
+}
+const ladeProjekte = async () => (await ladeDaten()).projekte;
+
+// Balken unten in der Vorschau: zurück zum Bearbeiten
+function vorschauBalken() {
+  if (!/^\d+$/.test(vorschauId || "")) return;
+  const balken = document.createElement("p");
+  balken.className = "vorschau-balken";
+  balken.innerHTML = `Vorschau <a href="admin/werk.php?id=${vorschauId}">weiter bearbeiten</a>`;
+  document.body.append(balken);
 }
 
 // Text sicher ins HTML einsetzen (keine Sonderzeichen-Überraschungen)
 function sicher(text = "") {
   const div = document.createElement("div");
   div.textContent = text;
-  return div.innerHTML;
+  return div.innerHTML.replaceAll('"', "&quot;");   // auch in Attributen sicher
 }
 
 // Kleine Zufallsschräglage, aber für jedes Projekt immer gleich
@@ -228,7 +243,7 @@ function klebebaender(schluessel) {
 function zettel(p, i, unordentlich = false) {
   const li = document.createElement("li");
   li.className = "zettel";
-  li.dataset.kategorie = p.kategorie;
+  li.dataset.kategorien = JSON.stringify(p.kategorien || []);
   li.style.setProperty("--r", `${schraeglage(p.slug, unordentlich ? 7 : 3)}deg`);
   if (unordentlich) {
     li.style.setProperty("--dx", `${schraeglage(p.slug + "x", 30)}px`);
@@ -238,10 +253,10 @@ function zettel(p, i, unordentlich = false) {
     <a href="projekt.html?p=${encodeURIComponent(p.slug)}">
       <span class="eingeklebt zettel__bild">
         ${klebebaender(p.slug)}
-        <img src="${p.bild}" alt="" loading="lazy">
+        ${p.bild ? `<img src="${p.bild}" alt="" loading="lazy">` : ""}
       </span>
       <span class="zettel__titel">${sicher(p.titel)}</span>
-      <span class="zettel__notiz">${sicher(p.notiz)} · ${p.jahr}</span>
+      <span class="zettel__notiz">${sicher([p.notiz, p.jahr].filter(Boolean).join(" · "))}</span>
     </a>`;
   return li;
 }
@@ -264,15 +279,15 @@ async function projektListe(seite, url) {
   projekte.forEach((p, i) => liste.append(zettel(p, i)));
 
   // Filter-Knöpfe: immer alle Kategorien, in dieser Reihenfolge (leere zeigen den Leer-Hinweis)
-  const kategorien = ["Alles", "Animation", "Illustration", "Grafik", "Web"];
+  const kategorien = ["Alles", ...(await ladeDaten()).kategorien];
   kategorien.forEach((k) => {
-    const anzahl = k === "Alles" ? projekte.length : projekte.filter((p) => p.kategorie === k).length;
+    const anzahl = k === "Alles" ? projekte.length : projekte.filter((p) => p.kategorien?.includes(k)).length;
     const knopf = document.createElement("button");
     knopf.type = "button";
     knopf.className = "filter-reiter__knopf";
     knopf.dataset.kategorie = k;
     knopf.setAttribute("aria-pressed", k === "Alles");
-    knopf.innerHTML = `${k} <span class="filter-reiter__anzahl">${anzahl}</span>`;
+    knopf.innerHTML = `${sicher(k)} <span class="filter-reiter__anzahl">${anzahl}</span>`;
     reiter.append(knopf);
   });
 
@@ -294,7 +309,7 @@ async function projektListe(seite, url) {
 
     const zettel = [...liste.children];
     const zustand = animiert ? Flip.getState(zettel) : null;
-    zettel.forEach((z) => (z.hidden = kategorie !== "Alles" && z.dataset.kategorie !== kategorie));
+    zettel.forEach((z) => (z.hidden = kategorie !== "Alles" && !JSON.parse(z.dataset.kategorien).includes(kategorie)));
     leer.hidden = zettel.some((z) => !z.hidden);
 
     // Flip: Karten rutschen an ihren neuen Platz, neue ploppen rein, alte schrumpfen weg
@@ -329,10 +344,10 @@ async function projektDetail(blatt, url) {
   const p = projekte[index];
   blatt.dataset.titel = `${p.titel} – Leo Pfyl`;
   seite.querySelector(".projekt__titel").textContent = p.titel;
-  seite.querySelector(".projekt__notiz").textContent = p.notiz;
+  seite.querySelector(".projekt__notiz").textContent = p.notiz || "";
 
   // Infos: nur anzeigen, was vorhanden ist
-  const infos = { Jahr: p.jahr, Kategorie: p.kategorie, Tools: p.tools, "Für": p.auftraggeber };
+  const infos = { Jahr: p.jahr, Kategorie: (p.kategorien || []).join(", "), Tools: p.tools, "Für": p.auftraggeber };
   seite.querySelector(".projekt__infos").innerHTML = Object.entries(infos)
     .filter(([, wert]) => wert)
     .map(([name, wert]) => `<div><dt>${name}</dt><dd>${sicher(String(wert))}</dd></div>`)
@@ -343,8 +358,8 @@ async function projektDetail(blatt, url) {
   haupt.insertAdjacentHTML(
     "beforeend",
     p.video
-      ? `<video src="${p.video}" poster="${p.bild}" controls loop muted playsinline></video>`
-      : `<img src="${p.bild}" alt="${sicher(p.titel)}">`
+      ? `<video src="${p.video}" ${p.bild ? `poster="${p.bild}"` : ""} controls loop muted playsinline></video>`
+      : p.bild ? `<img src="${p.bild}" alt="${sicher(p.titel)}">` : ""
   );
 
   seite.querySelector(".projekt__text").innerHTML = (p.beschreibung || "")
@@ -803,6 +818,7 @@ function seitenStapel() {
   }
 }
 
+vorschauBalken();
 gsap.registerPlugin(ScrollTrigger);
 if (window.Flip) gsap.registerPlugin(Flip);
 seitenStapel();

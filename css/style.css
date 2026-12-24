@@ -940,3 +940,7 @@ html.js .blatt-vorschau .randkritzel { transition: none; }
   backface-visibility: hidden;
   box-shadow: inset 30px 0 40px -20px rgb(0 0 0 / 0.18);
 }
+
+/* ---------- Vorschau aus dem CMS ---------- */
+.vorschau-balken { position: fixed; left: 1rem; bottom: 1rem; z-index: 50; margin: 0; padding: 0.6rem 1rem; background: var(--tusche); color: #fff; border-radius: 6px; font-size: 1rem; }
+.vorschau-balken a { color: inherit; margin-left: 0.75rem; }

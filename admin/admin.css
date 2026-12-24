@@ -1,0 +1,84 @@
+/* CMS: schlicht und aufgeräumt, mit Leos Schrift nur für die Titel */
+@font-face { font-family: "Leo Hand"; src: url("../assets/fonts/leo-hand.ttf"); }
+@font-face { font-family: "Karla"; src: url("../assets/fonts/karla-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Karla"; src: url("../assets/fonts/karla-700.woff2") format("woff2"); font-weight: 700; }
+
+:root { --tusche: #1a1a1a; --grau: #67635b; --rand: #dcd8cd; --papier: #faf9f5; --rot: #c42720; --gruen: #2c6b41; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--papier); color: var(--tusche); font: 1rem/1.5 "Karla", system-ui, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1.5rem 6rem; }
+h1 { font: 400 2.6rem/1.2 "Leo Hand", cursive; margin: 0 0 1.25rem; overflow-wrap: anywhere; }
+h2 { font-size: 1rem; margin: 0 0 0.6rem; }
+small { color: var(--grau); font-weight: 400; font-size: 0.875rem; margin-left: 0.35rem; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--tusche); outline-offset: 2px; }
+
+.oben { display: flex; align-items: center; gap: 2rem; padding: 0.75rem 1.5rem; background: #fff; border-bottom: 1px solid var(--rand); }
+.oben__name { font: 1.5rem "Leo Hand", cursive; text-decoration: none; }
+.oben nav { display: flex; gap: 1.5rem; flex: 1; }
+.oben nav a { text-decoration: none; }
+.oben nav a:hover { text-decoration: underline; }
+
+button, .knopf { font: inherit; font-weight: 700; padding: 0.6rem 1.2rem; border: 1px solid var(--tusche); border-radius: 6px; background: var(--tusche); color: #fff; text-decoration: none; cursor: pointer; }
+button:hover, .knopf:hover { background: #3a3a3a; }
+.zweit { background: #fff; color: var(--tusche); }
+.zweit:hover { background: #f0eee6; }
+.leise { background: none; border-color: transparent; color: var(--tusche); font-weight: 400; padding: 0.4rem 0.6rem; }
+.leise:hover { background: #ece9df; }
+.rot { color: var(--rot); }
+
+label { display: block; font-weight: 700; margin-bottom: 1.1rem; }
+input:not([type="checkbox"], [type="file"]), textarea { display: block; width: 100%; margin-top: 0.3rem; padding: 0.6rem 0.75rem; font: inherit; font-weight: 400; color: inherit; background: #fff; border: 1px solid #8f8a7e; border-radius: 6px; }
+textarea { resize: vertical; }
+input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--tusche); vertical-align: -0.15rem; margin: 0 0.35rem 0 0; }
+fieldset { border: 0; padding: 0; margin: 0 0 1.1rem; }
+legend { font-weight: 700; padding: 0; margin-bottom: 0.4rem; }
+.haken { display: inline-block; font-weight: 400; margin: 0 1.25rem 0.25rem 0; }
+.drei { display: grid; grid-template-columns: 7rem 1fr 1fr; gap: 1rem; }
+.drei label { margin: 0; }
+
+.karte { background: #fff; border: 1px solid var(--rand); border-radius: 10px; padding: 1.75rem; margin-bottom: 1.5rem; }
+.schmal { max-width: 25rem; margin: 6vh auto; }
+.titelzeile { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.titelzeile h1 { margin: 0; }
+.hinweis { color: var(--grau); }
+.meldung { background: #e7f2ea; color: var(--gruen); padding: 0.75rem 1rem; border-radius: 6px; margin: 0 0 1.5rem; }
+.fehler { background: #fbe9e7; color: var(--rot); padding: 0.75rem 1rem; border-radius: 6px; }
+.zurueck { display: inline-block; margin-bottom: 0.75rem; color: var(--grau); }
+
+.liste { list-style: none; padding: 0; margin: 0 0 1.5rem; background: #fff; border: 1px solid var(--rand); border-radius: 10px; }
+.liste li { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 1rem; }
+.liste li + li { border-top: 1px solid var(--rand); }
+.liste li > a { font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; text-decoration: none; }
+.liste li > a:hover { text-decoration: underline; }
+.liste img, .ohne-bild { width: 56px; height: 56px; object-fit: contain; background: var(--papier); border-radius: 4px; flex: none; }
+.liste__info { color: var(--grau); font-size: 0.925rem; white-space: nowrap; }
+.griff { cursor: grab; color: var(--grau); font-size: 1.2rem; }
+.wird-gezogen { opacity: 0.4; }
+.zustand { width: 4.75rem; color: var(--grau); font-size: 0.925rem; }
+.zustand--an { color: var(--gruen); }
+.pfeile { white-space: nowrap; }
+.zeile { display: flex; align-items: center; gap: 0.75rem; flex: 1; }
+.zeile input:not([type="hidden"]) { margin: 0; flex: 1; min-width: 6rem; }
+
+.upload + .upload { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--rand); }
+.upload__liste { display: flex; flex-wrap: wrap; gap: 0.75rem; list-style: none; padding: 0; margin: 0; }
+.upload__liste li { position: relative; width: 140px; height: 140px; background: var(--papier); border: 1px solid var(--rand); border-radius: 6px; display: grid; place-items: center; margin-bottom: 0.75rem; }
+.upload__liste li[draggable="true"] { cursor: grab; }
+.upload__liste img, .upload__liste video { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; min-height: 0; }
+.upload[data-video="1"] .upload__liste li { width: 280px; height: 170px; }
+progress { width: 80%; accent-color: var(--tusche); }
+.weg { position: absolute; top: 4px; right: 4px; width: 1.8rem; height: 1.8rem; padding: 0; line-height: 1; border-radius: 50%; }
+.ablage { position: relative; margin: 0; padding: 1rem; text-align: center; font-weight: 400; color: var(--grau); border: 1.5px dashed #a8a397; border-radius: 6px; cursor: pointer; }
+.ablage:hover, .ablage.ist-drueber, .ablage:focus-within { border-color: var(--tusche); color: var(--tusche); background: var(--papier); }
+.ablage input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+
+.leiste { position: sticky; bottom: 0; display: flex; align-items: center; gap: 0.75rem; padding: 1rem 0; background: var(--papier); border-top: 1px solid var(--rand); }
+.schalter { margin: 0 auto 0 0; }
+.loeschen { margin-top: 1rem; }
+
+@media (max-width: 700px) {
+  .drei { grid-template-columns: 1fr; }
+  .liste li, .zeile, .leiste, .oben { flex-wrap: wrap; }
+}

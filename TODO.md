@@ -20,11 +20,10 @@
 ## Von Claude (kann direkt gebaut werden)
 
 - [ ] **Eigener Mauszeiger** einbauen, sobald das Design steht
-- [ ] **Online stellen:** GitHub Action lädt bei jedem Push per SFTP auf Hostpoint (`www/leopfyl.ch`); Leo trägt die Zugangsdaten als GitHub Secrets ein
 - [ ] **Bilder für echte Projekte** aufbereiten (Skript `tools/bilder-aufbereiten.ps1` erweitern) und in `data/projekte.json` eintragen
 - [ ] **Animations-Vorschau beim Hover** auf der Projekte-Seite einbauen
 - [ ] **Handy-Ansicht** gründlich testen und verbessern (Collage, Daumenkinos, Cover, Laschen)
-- [ ] **CMS** unter `leopfyl.ch/admin` (PHP + MySQL, Login, Projekte hinzufügen/bearbeiten/sortieren, Bilder hochladen) – erst wenn die Seite steht
+- [ ] **Online stellen** und CMS auf leopfyl.ch einrichten (Anleitung in `doku/CMS-EINRICHTEN.md`)
 - [ ] **Feinschliff:** Ladezeiten (Bilder verkleinern/WebP), Suchmaschinen-Infos (Titel, Beschreibung, Vorschaubild für Social Media), Barrierefreiheit prüfen
 - [ ] **Dokumentation** für den Leistungsnachweis (Aufbau, Technik, was wie funktioniert)
 
