@@ -379,15 +379,16 @@ html.js .randkritzel.ist-gezeichnet { clip-path: inset(0 0 0 0); }
 
 .collage__fuss {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  text-align: center;
+  align-items: center;
   gap: 1.5rem;
   margin-top: var(--zeile);
 }
-.collage__figur { width: 110px; }
 .collage__notiz {
   margin: 0 0 1rem;
   font-family: var(--schrift-hand);
-  font-size: 1.25rem;
+  font-size: 1.6rem;
   line-height: 1.4;
   transform: rotate(-2deg);
 }
@@ -455,7 +456,7 @@ html.js .randkritzel.ist-gezeichnet { clip-path: inset(0 0 0 0); }
   gap: var(--zeile) 3rem;
   align-items: start;
 }
-.ich .notiz { grid-area: titel; justify-self: start; }
+.ich .notiz { grid-area: titel; justify-self: center; }
 
 .foto {
   grid-area: foto;
@@ -846,3 +847,93 @@ html.mit-cover body { overflow: hidden; }
 
 /* Kritzel links neben dem roten Randstrich */
 .randkritzel.am-rand { left: calc(var(--rand) * -1 - 1.4rem); max-width: calc(var(--rand) - 0.8rem); }
+
+/* ---------- Werke: Titel und Filter mittig ---------- */
+.zeug { text-align: center; }
+.zeug > .notiz { display: inline-block; }
+.zeug .filter-reiter { justify-content: center; }
+.zeug .zeug__liste { text-align: left; }
+
+/* ---------- Ich: Text grösser und weiter rechts ---------- */
+.ich__text { font-size: 1.3rem; line-height: calc(var(--zeile) * 1.25); padding-left: 3rem; max-width: 40rem; }
+.ich__text p { margin: 0 0 var(--zeile); }
+
+/* ---------- Hallo: alles mittig ---------- */
+.post { text-align: center; }
+.post .socials--gross { align-items: center; }
+.post .socials--gross a { align-self: center; }
+
+/* ---------- Startseite: "Frisch aus dem Heft" mittig ---------- */
+#zeug > .notiz { display: table; margin-left: auto; margin-right: auto; }
+
+/* ---------- Werke: mehr Abstand, Bilder mittig ---------- */
+.zeug .zeug__liste {
+  display: flex;              /* auch eine halbe letzte Reihe steht mittig */
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--zeile) * 3) 4rem;
+}
+.zeug .zeug__liste > .zettel { width: 250px;
+}
+
+/* ---------- Hallo: weiter unten ---------- */
+.post { padding-top: calc(var(--zeile) * 7); }
+
+/* ---------- Umblättern ---------- */
+/* leeres Blatt unter der Seite, die gerade umgeblättert wird */
+.blatt-unten {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: var(--register-breite);
+  z-index: 1;
+  pointer-events: none;
+}
+/* nach "zurück": bis das Skript übernimmt, ist die neue Seite noch versteckt */
+html.blaettern-zurueck .seite { visibility: hidden; }
+html.blaettern-zurueck body { background-color: var(--papier); }
+/* die umblätternde Seite: eine Kette aus Streifen, die nacheinander abknicken */
+.blaetter-buehne {
+  position: fixed;
+  top: 0;
+  height: 100vh;
+  z-index: 2;
+  perspective: 2200px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.blaetter-glied {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.blaetter-ausschnitt {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;   /* die Rückseite ist leer: man sieht das Blatt darunter */
+}
+.blaetter-kopie {
+  position: absolute !important;
+  top: 0;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+.blaetter-schatten {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.05) 60%, rgb(255 255 255 / 0.25));
+  opacity: 0;
+  pointer-events: none;
+}
+.blaetter-rueckseite {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  box-shadow: inset 30px 0 40px -20px rgb(0 0 0 / 0.18);
+}

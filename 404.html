@@ -7,7 +7,11 @@
   <meta name="robots" content="noindex">
   <!-- Absolute Pfade (/…), weil diese Seite unter jeder falschen Adresse erscheinen kann -->
   <link rel="stylesheet" href="/css/style.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>
+    document.documentElement.classList.add("js");
+    // Umblättern: kommt man über "zurück" hierher, klappt die Seite herein
+    try { var b = sessionStorage.getItem("blaettern"); sessionStorage.removeItem("blaettern"); if (b === "zurueck") document.documentElement.classList.add("blaettern-zurueck"); } catch (e) {}
+  </script>
 </head>
 <body>
 
@@ -19,24 +23,24 @@
 
 
   <nav class="register" aria-label="Hauptnavigation">
-    <a class="lasche" href="/index.html">Vorne</a>
-    <a class="lasche" href="/projekte.html">Zeug</a>
+    <a class="lasche" href="/index.html">Start</a>
+    <a class="lasche" href="/projekte.html">Werke</a>
     <a class="lasche" href="/ich.html">Ich</a>
-    <a class="lasche" href="/post.html">Post</a>
+    <a class="lasche" href="/post.html">Hallo</a>
   </nav>
 
   <div class="seite">   <!-- das Blatt: Inhalt und Fuss liegen beide drauf -->
   <main>
     <section class="abschnitt fehlerseite">
-      <h1 class="notiz">Hoppla, die Seite gibt’s nicht.</h1>
-      <p>Entweder hat sich jemand vertippt – oder ich zeichne sie gerade noch.</p>
+      <h1 class="notiz">Falsch geblättert</h1>
+      <p>Entweder hat sich jemand vertippt oder ich zeichne sie gerade noch.</p>
 
       <!-- Läuft in Endlosschleife: die Figur, der auf den Kopf gemacht wird -->
       <canvas class="fehlerseite__kino" data-frames="/assets/img/daumenkino/kacke" data-anzahl="70" data-fps="12"
               role="img" aria-label="Animation: Ein Vogel macht einer Figur auf den Kopf, sie rastet aus und wird immer grösser."></canvas>
-      <p class="fehlerseite__notiz">So fühl ich mich auch gerade.</p>
+      <p class="fehlerseite__notiz">Nicht mein Tag.</p>
 
-      <a class="knopf" href="/index.html">Zurück nach vorne</a>
+      <a class="knopf" href="/index.html">Zurück zum Start</a>
     </section>
   </main>
 

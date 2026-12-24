@@ -4,10 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ich – Leo Pfyl</title>
-  <meta name="description" content="Wer ist Leo Pfyl? Zeichner, Animator, Plakatmacher.">
+  <meta name="description" content="Leo Pfyl zeichnet, animiert und gestaltet Plakate. Er studiert Media Engineering an der FH Graubünden.">
   <link rel="preload" href="assets/fonts/leo-hand.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>
+    document.documentElement.classList.add("js");
+    // Umblättern: kommt man über "zurück" hierher, klappt die Seite herein
+    try { var b = sessionStorage.getItem("blaettern"); sessionStorage.removeItem("blaettern"); if (b === "zurueck") document.documentElement.classList.add("blaettern-zurueck"); } catch (e) {}
+  </script>
 </head>
 <body>
 
@@ -18,16 +22,16 @@
   </svg>
 
   <nav class="register" aria-label="Hauptnavigation">
-    <a class="lasche" href="index.html">Vorne</a>
-    <a class="lasche" href="projekte.html">Zeug</a>
+    <a class="lasche" href="index.html">Start</a>
+    <a class="lasche" href="projekte.html">Werke</a>
     <a class="lasche ist-aktiv" href="ich.html" aria-current="page">Ich</a>
-    <a class="lasche" href="post.html">Post</a>
+    <a class="lasche" href="post.html">Hallo</a>
   </nav>
 
   <div class="seite">   <!-- das Blatt: Inhalt und Fuss liegen beide drauf -->
   <main>
     <section class="abschnitt ich">
-      <h1 class="notiz">Das bin ich (in echt)</h1>
+      <h1 class="notiz">Das bin ich</h1>
       <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-stern.png'); mask-image: url('assets/img/deko/doodle-stern.png'); --format: 242 / 260; --x: 25rem; --y: 2.5rem; --w: 46px; --r: 12deg"></span>
       <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-brille.png'); mask-image: url('assets/img/deko/doodle-brille.png'); --format: 260 / 133; --x: auto; right: 6%; --y: 3rem; --w: 70px; --r: -8deg"></span>
       <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-blume.png'); mask-image: url('assets/img/deko/doodle-blume.png'); --format: 260 / 227; --x: -0.5rem; --y: auto; bottom: 2rem; --w: 58px; --r: 12deg"></span>
@@ -43,12 +47,12 @@
         <img class="klebeband klebeband--ur" src="assets/img/deko/klebeband-3.png" alt="">
       </figure>
       <div class="ich__text">
-        <p>Hoi, ich bin Leo. Ich zeichne eigentlich ständig&nbsp;– und irgendwann fangen die Zeichnungen an, sich zu bewegen.</p>
-        <p class="platzhalter">Hier kommt noch ein bisschen mehr über dich hin.</p>
+        <p>Hoi, ich bin Leo. Früher habe ich auf Schultische gekritzelt, heute gestalte ich Plakate im Weltformat. Angefangen wird aber immer noch von Hand: Ich zeichne draussen in der Natur viele, viele Skizzen in meine Skizzenbücher.</p>
+        <p>Fürs Treibhaus Luzern mache ich Plakate, Logos und Animationen. Plötzlich etwas in der Stadt zu sehen, das ich vorher stundenlang bei mir hatte, ist fantastisch und irgendwie unreal.</p>
+        <p>Nach dem gestalterischen Vorkurs an der HSLU wollte ich mich breiter aufstellen. Darum studiere ich jetzt Media Engineering an der FH Graubünden und lerne auch Videoschnitt, Kampagnenkonzepte, Blender und vieles mehr.</p>
       </div>
       <!-- Die gezeichnete Version winkt, wenn man mit der Maus drüberfährt -->
       <div class="ich__figur-box">
-        <p class="ich__hinweis">der bin auch ich&nbsp;↓</p>
         <img class="ich__figur" src="assets/img/figuren/hallo/001.png" alt="Gezeichneter Leo, der winkt">
       </div>
     </section>

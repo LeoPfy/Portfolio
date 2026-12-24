@@ -29,27 +29,27 @@ Die Webseite ist **ein Skizzenbuch, das lebt**: liniertes Papier, eingeklebte Ar
 
 | Lasche | führt zu |
 |---|---|
-| **Vorne** | Startseite |
-| **Zeug** | alle Projekte |
+| **Start** | Startseite |
+| **Werke** | alle Projekte |
 | **Ich** | Über mich |
-| **Post** | Kontakt |
+| **Hallo** | Kontakt |
 
 ## Seiten (kein Onepager)
 
 | Lasche | Seite | Inhalt |
 |---|---|---|
-| **Vorne** | `index.html` | Cover klappt auf → „Leo Pfyl“ zeichnet sich selbst → Daumenkino „Nase“ → **„Frisch aus dem Heft“**: die drei neusten Arbeiten als Collage (schräg, mit mindestens zwei Klebestreifen an den Ecken) → zeigende Figur + „Mehr anzeigen“ |
-| **Zeug** | `projekte.html` | alle Projekte, Filter nach Kategorie |
+| **Start** | `index.html` | Cover klappt auf → „Leo Pfyl“ zeichnet sich selbst → Daumenkino „Nase“ → **„Frisch aus dem Heft“**: die drei neusten Arbeiten als Collage (schräg, mit mindestens zwei Klebestreifen an den Ecken) → zeigende Figur + „Zeig mir alles“ |
+| **Werke** | `projekte.html` | alle Projekte, Filter nach Kategorie |
 | **Ich** | `ich.html` | **„Das bin ich (in echt)“**: Foto, Text, Hallo-Figur, die winkt |
-| **Post** | `post.html` | Daumenkino „Glas“ → **„Hier findest du mich“**: Instagram und LinkedIn (keine Mail, kein Formular) |
+| **Hallo** | `post.html` | Daumenkino „Glas“ → **„Hier findest du mich“**: Instagram und LinkedIn (keine Mail, kein Formular) |
 
 Auf jeder Seite: **Footer** mit der zeichnenden Figur.
 
-## Projekte-Seite („Zeug“)
+## Projekte-Seite („Werke“)
 
 - Alle ca. 15 Projekte, **in Reihen, aber leicht schief eingeklebt** (Klebestreifen)
 - Unter jedem Projekt eine **handschriftliche Notiz** als Titel
-- **Filter** als handgezeichnete Tabs: Alles · Animation · Plakate · Illustration · Web (Figma)
+- **Filter** als handgezeichnete Tabs: Alles · Animation · Illustration · Grafik · Web (Figma)
 - Hover: Karte richtet sich gerade, hebt sich leicht an; bei Animationen startet die Vorschau
 
 ## Projekt-Detailseite

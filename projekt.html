@@ -6,7 +6,11 @@
   <title>Projekt – Leo Pfyl</title>
   <link rel="preload" href="assets/fonts/leo-hand.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>
+    document.documentElement.classList.add("js");
+    // Umblättern: kommt man über "zurück" hierher, klappt die Seite herein
+    try { var b = sessionStorage.getItem("blaettern"); sessionStorage.removeItem("blaettern"); if (b === "zurueck") document.documentElement.classList.add("blaettern-zurueck"); } catch (e) {}
+  </script>
 </head>
 <body>
 
@@ -18,10 +22,10 @@
 
 
   <nav class="register" aria-label="Hauptnavigation">
-    <a class="lasche" href="index.html">Vorne</a>
-    <a class="lasche ist-aktiv" href="projekte.html">Zeug</a>
+    <a class="lasche" href="index.html">Start</a>
+    <a class="lasche ist-aktiv" href="projekte.html">Werke</a>
     <a class="lasche" href="ich.html">Ich</a>
-    <a class="lasche" href="post.html">Post</a>
+    <a class="lasche" href="post.html">Hallo</a>
   </nav>
 
   <div class="seite">   <!-- das Blatt: Inhalt und Fuss liegen beide drauf -->
@@ -30,7 +34,7 @@
     <article class="abschnitt projekt">
       <a class="zurueck" href="projekte.html">
         <img src="assets/img/deko/pfeil-einfach.png" alt="">
-        zurück zum Zeug
+        alle Werke
       </a>
 
       <header class="projekt__kopf">
@@ -56,12 +60,12 @@
       <div class="projekt__galerie"></div>
 
       <section class="projekt__skizzen" hidden>
-        <h2 class="notiz">Aus dem Skizzenbuch</h2>
+        <h2 class="notiz">So fing es an</h2>
         <div class="projekt__galerie"></div>
       </section>
 
       <a class="naechstes" href="projekte.html">
-        <span class="naechstes__label">Nächstes Projekt</span>
+        <span class="naechstes__label">Umblättern</span>
         <span class="naechstes__titel"></span>
         <img src="assets/img/deko/pfeil-kringel-1.png" alt="">
       </a>

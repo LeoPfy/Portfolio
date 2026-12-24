@@ -3,11 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Post – Leo Pfyl</title>
+  <title>Hallo – Leo Pfyl</title>
   <meta name="description" content="Hier findest du Leo Pfyl: Instagram und LinkedIn.">
   <link rel="preload" href="assets/fonts/leo-hand.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>
+    document.documentElement.classList.add("js");
+    // Umblättern: kommt man über "zurück" hierher, klappt die Seite herein
+    try { var b = sessionStorage.getItem("blaettern"); sessionStorage.removeItem("blaettern"); if (b === "zurueck") document.documentElement.classList.add("blaettern-zurueck"); } catch (e) {}
+  </script>
 </head>
 <body>
 
@@ -18,10 +22,10 @@
   </svg>
 
   <nav class="register" aria-label="Hauptnavigation">
-    <a class="lasche" href="index.html">Vorne</a>
-    <a class="lasche" href="projekte.html">Zeug</a>
+    <a class="lasche" href="index.html">Start</a>
+    <a class="lasche" href="projekte.html">Werke</a>
     <a class="lasche" href="ich.html">Ich</a>
-    <a class="lasche ist-aktiv" href="post.html" aria-current="page">Post</a>
+    <a class="lasche ist-aktiv" href="post.html" aria-current="page">Hallo</a>
   </nav>
 
   <div class="seite">   <!-- das Blatt: Inhalt und Fuss liegen beide drauf -->
@@ -31,8 +35,8 @@
     <section class="daumenkino" data-frames="assets/img/daumenkino/glas" data-anzahl="75" data-strecke="200">
       <div class="daumenkino__buehne">
         <canvas class="daumenkino__canvas" role="img" aria-label="Animation: Eine Figur schnüffelt und fliegt ihrer Nase hinterher, direkt gegen ein Glas mit einer Blume."></canvas>
-        <p class="daumenkino__notiz ist-sichtbar" data-von="0" data-bis="0.05" style="--x: 50%; --y: 88%; --r: -2deg">runter scrollen ↓</p>
-        <p class="daumenkino__notiz" data-von="0.05" data-bis="0.5" style="--x: 22%; --y: 10%; --r: -5deg">Was riecht da so gut?</p>
+        <p class="daumenkino__notiz ist-sichtbar" data-von="0" data-bis="0.05" style="--x: 50%; --y: 88%; --r: -2deg">da runter ↓</p>
+        <p class="daumenkino__notiz" data-von="0.05" data-bis="0.5" style="--x: 22%; --y: 10%; --r: -5deg">Mmh, was ist das?</p>
         <p class="daumenkino__notiz ist-gross" data-von="0.6" data-bis="0.82" style="--x: 50%; --y: 12%; --r: 8deg">WUSCH!</p>
         <p class="daumenkino__notiz" data-von="0.86" data-bis="1.01" style="--x: 60%; --y: 92%; --r: -4deg">Autsch. Schreib mir lieber.</p>
       </div>
@@ -40,16 +44,16 @@
 
     <section class="abschnitt post">
       <h1 class="notiz">Hier findest du mich</h1>
-      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/pfeil-dick.png'); mask-image: url('assets/img/deko/pfeil-dick.png'); --format: 407 / 520; --x: 25rem; --y: 3rem; --w: 54px; --r: 160deg"></span>
+      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/pfeil-dick.png'); mask-image: url('assets/img/deko/pfeil-dick.png'); --format: 407 / 520; --x: 6%; --y: 15rem; --w: 54px; --r: 120deg"></span>
       <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-auge.png'); mask-image: url('assets/img/deko/doodle-auge.png'); --format: 260 / 168; --x: auto; right: 10%; --y: 2.5rem; --w: 64px; --r: 6deg"></span>
       <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-blitz.png'); mask-image: url('assets/img/deko/doodle-blitz.png'); --format: 130 / 260; --x: auto; right: 30%; --y: auto; bottom: 4rem; --w: 32px; --r: 18deg"></span>
-      <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-stern.png'); mask-image: url('assets/img/deko/doodle-stern.png'); --format: 242 / 260; --x: 55%; --y: 7rem; --w: 34px; --r: -14deg"></span>
+      <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-stern.png'); mask-image: url('assets/img/deko/doodle-stern.png'); --format: 242 / 260; --x: 82%; --y: 9rem; --w: 34px; --r: -14deg"></span>
       <i class="am-rand" data-k="rakete" style="--y: 4rem; --w: 36px; --r: -14deg"></i>
       <i class="am-rand" data-k="kirschen" data-farbe="schwarz" style="--y: 16rem; --w: 46px; --r: 8deg"></i>
       <i data-k="krone" style="--x: auto; right: 8%; --y: auto; bottom: 1.5rem; --w: 120px; --r: -8deg"></i>
       <i data-k="dreieck" data-farbe="schwarz" style="--x: 45%; --y: auto; bottom: 1rem; --w: 22px; --r: 24deg"></i>
 
-      <p class="post__text">Ein Auftrag, eine Idee oder einfach Hallo? Schreib mir auf Instagram oder LinkedIn:</p>
+      <p class="post__text">Du brauchst ein Plakat oder willst einfach Hallo sagen? Schreib mir auf Instagram oder LinkedIn:</p>
 
       <div class="socials socials--gross">
         <a href="https://www.instagram.com/pfyyl/" target="_blank" rel="noopener"><img src="assets/img/marke/instagram.png" alt="">@pfyyl</a>

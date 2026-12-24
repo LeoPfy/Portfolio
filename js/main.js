@@ -227,8 +227,8 @@ async function projektListe() {
 
   projekte.forEach((p, i) => liste.append(zettel(p, i)));
 
-  // Filter-Knöpfe aus den vorhandenen Kategorien
-  const kategorien = ["Alles", ...new Set(projekte.map((p) => p.kategorie))];
+  // Filter-Knöpfe: immer alle Kategorien, in dieser Reihenfolge (leere zeigen den Leer-Hinweis)
+  const kategorien = ["Alles", "Animation", "Illustration", "Grafik", "Web"];
   kategorien.forEach((k) => {
     const anzahl = k === "Alles" ? projekte.length : projekte.filter((p) => p.kategorie === k).length;
     const knopf = document.createElement("button");
@@ -282,8 +282,8 @@ async function projektDetail() {
   const seite = document.querySelector(".projekt");
 
   if (index < 0) {
-    seite.querySelector(".projekt__titel").textContent = "Hoppla, das gibt’s nicht";
-    seite.querySelector(".projekt__text").innerHTML = '<p>Dieses Projekt ist nicht (mehr) im Heft. <a href="projekte.html">Zurück zum Zeug</a></p>';
+    seite.querySelector(".projekt__titel").textContent = "Seite rausgerissen";
+    seite.querySelector(".projekt__text").innerHTML = '<p>Dieses Projekt ist nicht mehr im Heft. Oder war nie drin. <a href="projekte.html">Zu allen Werken</a></p>';
     seite.querySelector(".projekt__hauptbild").hidden = true;
     seite.querySelector(".naechstes").hidden = true;
     return;
@@ -516,6 +516,138 @@ async function fehlerKino() {
   }, 1000 / Number(canvas.dataset.fps));
 }
 
+// ---------- Umblättern zwischen den Seiten ----------
+// Klick auf eine Lasche weiter hinten: die Seite biegt sich und klappt am Buchrücken (links) weg.
+// Klick auf eine Lasche weiter vorne: die neue Seite klappt gebogen von links wieder aufs Heft.
+// Damit es flüssig läuft, wird nur der sichtbare Ausschnitt bewegt: er wird in schmale Streifen
+// zerlegt, die aneinanderhängen wie Glieder. Jeder Streifen knickt ein bisschen mehr ab,
+// so sieht das Blatt gebogen aus. Die Richtung merkt sich sessionStorage für die nächste Seite.
+function blaettern() {
+  const html = document.documentElement;
+  const seite = document.querySelector(".seite");
+  const laschen = [...document.querySelectorAll(".lasche")];
+  if (!seite || !laschen.length) return;
+
+  const DAUER = 700;
+  const STREIFEN = 6;
+
+  // leeres Blatt unter der Seite, damit beim Umblättern Papier statt Tisch zu sehen ist
+  function blattDarunter() {
+    const blatt = document.createElement("div");
+    blatt.className = "blatt-unten";
+    const stil = getComputedStyle(seite);
+    blatt.style.backgroundColor = stil.backgroundColor;
+    blatt.style.backgroundImage = stil.backgroundImage;
+    blatt.style.backgroundSize = stil.backgroundSize;
+    document.body.prepend(blatt);
+    return blatt;
+  }
+
+  // den sichtbaren Teil der Seite als Kette von Streifen nachbauen
+  function streifenBauen() {
+    const r = seite.getBoundingClientRect();
+    const breite = r.width / STREIFEN;
+    const papier = getComputedStyle(seite);
+    const buehne = document.createElement("div");
+    buehne.className = "blaetter-buehne";
+    buehne.style.left = `${r.left}px`;
+    buehne.style.width = `${r.width}px`;
+    const glieder = [];
+    let eltern = buehne;
+    for (let k = 0; k < STREIFEN; k++) {
+      const glied = document.createElement("div");
+      glied.className = "blaetter-glied";
+      glied.style.left = k === 0 ? "0" : `${breite}px`;
+      glied.style.width = `${breite}px`;
+      const ausschnitt = document.createElement("div");
+      ausschnitt.className = "blaetter-ausschnitt";
+      const kopie = seite.cloneNode(true);
+      kopie.classList.add("blaetter-kopie");
+      kopie.style.left = `${-k * breite}px`;
+      kopie.style.width = `${r.width}px`;
+      // gezeichnete Canvas (Schriftzug, Daumenkino) mitnehmen
+      const alt = seite.querySelectorAll("canvas");
+      kopie.querySelectorAll("canvas").forEach((c, i) => {
+        if (!alt[i] || !alt[i].width) return;
+        c.width = alt[i].width;
+        c.height = alt[i].height;
+        c.getContext("2d").drawImage(alt[i], 0, 0);
+      });
+      const schatten = document.createElement("div");
+      schatten.className = "blaetter-schatten";
+      ausschnitt.append(kopie, schatten);
+      // Rückseite: leeres Papier, sichtbar sobald der Streifen über 90° kippt
+      const rueck = document.createElement("div");
+      rueck.className = "blaetter-rueckseite";
+      rueck.style.backgroundColor = papier.backgroundColor;
+      rueck.style.backgroundImage = papier.backgroundImage;
+      rueck.style.backgroundSize = papier.backgroundSize;
+      rueck.style.backgroundPosition = `${-k * breite}px 0`;
+      glied.append(ausschnitt, rueck);
+      eltern.append(glied);
+      glieder.push({ glied, ausschnitt, schatten });
+      eltern = glied;
+    }
+    document.body.append(buehne);
+    glieder.forEach((g) => (g.ausschnitt.scrollTop = scrollY));   // gleicher Ausschnitt wie auf dem Bildschirm
+    return { buehne, glieder };
+  }
+
+  // Ablauf von flach (0) bis ganz umgeblättert (1); rückwärts für "zurück"
+  function umblaettern(rueckwaerts) {
+    const { buehne, glieder } = streifenBauen();
+    seite.style.visibility = "hidden";
+    const zeit = { duration: DAUER, easing: "cubic-bezier(.5, .1, .6, .9)", fill: "forwards", direction: rueckwaerts ? "reverse" : "normal" };
+    const animationen = glieder.map(({ glied, schatten }, k) => {
+      // das erste Glied dreht am Buchrücken, die weiteren knicken zusätzlich ab = Biegung
+      // der Buchrücken ist am linken Bildschirmrand: ab 90° ist das Blatt aus dem Bild
+      const winkel = k === 0 ? [0, -38, -96] : [0, -7, -9];
+      schatten.animate([{ opacity: 0 }, { opacity: 0.15 + k * 0.06 }, { opacity: 0 }], zeit);
+      return glied.animate(
+        [{ transform: `rotateY(${winkel[0]}deg)` }, { transform: `rotateY(${winkel[1]}deg)`, offset: 0.5 }, { transform: `rotateY(${winkel[2]}deg)` }],
+        zeit
+      );
+    });
+    return { buehne, fertig: animationen[0].finished };
+  }
+
+  function aufraeumen() {
+    document.querySelectorAll(".blaetter-buehne, .blatt-unten").forEach((el) => el.remove());
+    seite.style.visibility = "";
+    html.classList.remove("blaettern-zurueck");
+  }
+
+  // Ankunft nach "zurück": die Seite klappt herein
+  if (html.classList.contains("blaettern-zurueck")) {
+    blattDarunter();
+    const { fertig } = umblaettern(true);
+    html.classList.remove("blaettern-zurueck");
+    fertig.then(aufraeumen);
+    setTimeout(aufraeumen, DAUER + 600);   // Sicherheitsnetz
+  }
+
+  const aktiv = laschen.findIndex((l) => l.classList.contains("ist-aktiv"));
+  laschen.forEach((lasche, i) => {
+    lasche.addEventListener("click", (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // neuer Tab usw.: normal
+      if (i === aktiv) return;                                                        // gleiche Seite: normal
+      e.preventDefault();
+      const vor = aktiv === -1 || i > aktiv;
+      try { sessionStorage.setItem("blaettern", vor ? "vor" : "zurueck"); } catch (_) {}
+      const ziel = lasche.href;
+      const weiter = () => (location.href = ziel);
+      if (!vor) return weiter();            // die neue Seite klappt selbst herein
+
+      blattDarunter();
+      umblaettern(false).fertig.then(weiter);
+      setTimeout(weiter, DAUER + 500);      // Sicherheitsnetz, falls der Browser Animationen pausiert
+    });
+  });
+
+  // Zurück-Knopf des Browsers holt die Seite aus dem Speicher: dann wieder aufgeschlagen zeigen
+  addEventListener("pageshow", (e) => { if (e.persisted) aufraeumen(); });
+}
+
 // ---------- Start ----------
 // Die Blätter unter der aufgeschlagenen Seite (rechts beim Register)
 function seitenStapel() {
@@ -529,6 +661,7 @@ function seitenStapel() {
   }
 }
 
+blaettern();
 seitenStapel();
 kritzelVorbereiten();
 lineBoil();

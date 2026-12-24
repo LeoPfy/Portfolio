@@ -3,11 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zeug – Leo Pfyl</title>
-  <meta name="description" content="Alle Arbeiten von Leo Pfyl: Animationen, Plakate, Illustrationen und Webdesign.">
+  <title>Werke – Leo Pfyl</title>
+  <meta name="description" content="Alle Arbeiten von Leo Pfyl: Animationen, Illustrationen, Grafik und Webdesign.">
   <link rel="preload" href="assets/fonts/leo-hand.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <script>document.documentElement.classList.add("js");</script>
+  <script>
+    document.documentElement.classList.add("js");
+    // Umblättern: kommt man über "zurück" hierher, klappt die Seite herein
+    try { var b = sessionStorage.getItem("blaettern"); sessionStorage.removeItem("blaettern"); if (b === "zurueck") document.documentElement.classList.add("blaettern-zurueck"); } catch (e) {}
+  </script>
 </head>
 <body>
 
@@ -19,25 +23,25 @@
 
 
   <nav class="register" aria-label="Hauptnavigation">
-    <a class="lasche" href="index.html">Vorne</a>
-    <a class="lasche ist-aktiv" href="projekte.html" aria-current="page">Zeug</a>
+    <a class="lasche" href="index.html">Start</a>
+    <a class="lasche ist-aktiv" href="projekte.html" aria-current="page">Werke</a>
     <a class="lasche" href="ich.html">Ich</a>
-    <a class="lasche" href="post.html">Post</a>
+    <a class="lasche" href="post.html">Hallo</a>
   </nav>
 
   <div class="seite">   <!-- das Blatt: Inhalt und Fuss liegen beide drauf -->
   <main>
     <section class="abschnitt zeug">
-      <h1 class="notiz">Alles, was ich gekritzelt hab</h1>
+      <h1 class="notiz">Meine gesammelten Werke</h1>
       <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-krone.png'); mask-image: url('assets/img/deko/doodle-krone.png'); --format: 260 / 173; --x: -1.5rem; --y: 1.4rem; --w: 56px; --r: -18deg"></span>
       <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-skateboard.png'); mask-image: url('assets/img/deko/doodle-skateboard.png'); --format: 260 / 241; --x: auto; right: 6%; --y: 1.5rem; --w: 72px; --r: -12deg"></span>
-      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-fernseher.png'); mask-image: url('assets/img/deko/doodle-fernseher.png'); --format: 260 / 253; --x: auto; right: 22%; --y: 4.5rem; --w: 46px; --r: 8deg"></span>
+      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-fernseher.png'); mask-image: url('assets/img/deko/doodle-fernseher.png'); --format: 260 / 253; --x: auto; right: 9%; --y: 9rem; --w: 46px; --r: 8deg"></span>
       <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-flasche.png'); mask-image: url('assets/img/deko/doodle-flasche.png'); --format: 142 / 260; --x: 60%; --y: 1rem; --w: 30px; --r: 20deg"></span>
       <i class="am-rand" data-k="rakete" style="--y: 14rem; --w: 30px; --r: 18deg"></i>
       <i class="am-rand" data-k="kirschen" data-farbe="schwarz" style="--y: 32rem; --w: 56px; --r: -8deg"></i>
       <i class="am-rand" data-k="auge" style="--y: 52rem; --w: 46px; --r: 4deg"></i>
       <i class="am-rand" data-k="stern" data-farbe="schwarz" style="--y: 70rem; --w: 24px; --r: -16deg"></i>
-      <i data-k="pfeil-kringel-2" style="--x: 38%; --y: 5.5rem; --w: 52px; --r: -70deg"></i>
+      <i data-k="pfeil-kringel-2" style="--x: 14%; --y: 6.5rem; --w: 52px; --r: -40deg"></i>
       <i data-k="blume" data-farbe="schwarz" style="--x: 46%; --y: 0.5rem; --w: 22px; --r: 10deg"></i>
 
       <div class="filter-reiter" role="group" aria-label="Nach Kategorie filtern">

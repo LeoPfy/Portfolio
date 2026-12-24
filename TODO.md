@@ -10,7 +10,7 @@
   - Titelbild (JPG/PNG, min. 1600 px lang)
   - weitere Bilder und/oder Video (MP4)
   - Prozess-Skizzen (für „Aus dem Skizzenbuch“)
-  - Titel, kurze Notiz, Jahr, Kategorie (Animation · Plakate · Illustration · Web), Beschreibung, Tools, Auftraggeber
+  - Titel, kurze Notiz, Jahr, Kategorie (Animation · Illustration · Grafik · Web), Beschreibung, Tools, Auftraggeber
   - Reihenfolge: die neusten zuerst (die ersten 6 erscheinen auf der Startseite)
 - [ ] **Animations-Vorschau beim Hover:** pro Animation ein kurzes MP4 (Loop, 3–5 Sek., ohne Ton)
 - [ ] **Texte:** Untertitel Startseite, „Über mich“ (grauer Platzhalter), Notizen der Daumenkinos (falls ändern)

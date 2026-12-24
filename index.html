@@ -10,6 +10,7 @@
   <!-- Beim ersten Besuch liegt das geschlossene Skizzenbuch da. -->
   <script>
     document.documentElement.classList.add("js");
+    try { var b = sessionStorage.getItem("blaettern"); sessionStorage.removeItem("blaettern"); if (b === "zurueck") document.documentElement.classList.add("blaettern-zurueck"); } catch (e) {}
     try {
       if (!sessionStorage.getItem("cover-gesehen")) document.documentElement.classList.add("mit-cover");
     } catch (e) {}
@@ -42,10 +43,10 @@
 
   <!-- Register-Laschen: die Navigation ragt rechts aus dem Skizzenbuch, eine Lasche pro Seite -->
   <nav class="register" aria-label="Hauptnavigation">
-    <a class="lasche ist-aktiv" href="index.html" aria-current="page">Vorne</a>
-    <a class="lasche" href="projekte.html">Zeug</a>
+    <a class="lasche ist-aktiv" href="index.html" aria-current="page">Start</a>
+    <a class="lasche" href="projekte.html">Werke</a>
     <a class="lasche" href="ich.html">Ich</a>
-    <a class="lasche" href="post.html">Post</a>
+    <a class="lasche" href="post.html">Hallo</a>
   </nav>
 
   <div class="seite">   <!-- das Blatt: Inhalt und Fuss liegen beide drauf -->
@@ -57,12 +58,12 @@
         <canvas class="schriftzug__canvas" width="1000" height="662" aria-hidden="true"></canvas>
         <span class="sr-only">Leo Pfyl</span>
       </h1>
-      <p class="vorne__untertitel">zeichnet, animiert, macht Plakate&nbsp;– und manchmal auch Webseiten.</p>
+      <p class="vorne__untertitel">zeichnet, animiert und gestaltet Plakate</p>
 
 
       <a class="scroll-hinweis" href="#nase">
         <img src="assets/img/deko/pfeil-kringel-2.png" alt="">
-        <span>runter&nbsp;scrollen</span>
+        <span>da&nbsp;runter</span>
       </a>
     </section>
 
@@ -74,7 +75,7 @@
         <p class="daumenkino__notiz" data-von="0.05" data-bis="0.45" style="--x: 58%; --y: 18%; --r: 6deg">*schnüff schnüff*</p>
         <p class="daumenkino__notiz" data-von="0.5" data-bis="0.72" style="--x: 70%; --y: 30%; --r: -8deg">Hä?!</p>
         <p class="daumenkino__notiz ist-gross" data-von="0.74" data-bis="0.88" style="--x: 72%; --y: 38%; --r: 10deg">PLOPP!</p>
-        <a class="daumenkino__notiz ist-link" href="#zeug" data-von="0.9" data-bis="1.01" style="--x: 68%; --y: 78%; --r: -3deg">
+        <a class="daumenkino__notiz ist-link" href="#zeug" data-von="0.9" data-bis="1.01" style="--x: 20%; --y: 78%; --r: -3deg">
           Folg der Nase
           <img src="assets/img/deko/pfeil-einfach.png" alt="">
         </a>
@@ -85,25 +86,24 @@
     <section id="zeug" class="abschnitt">
       <h2 class="notiz">Frisch aus dem Heft</h2>
       <!-- Randkritzel: zeichnen sich beim Scrollen selbst -->
-      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/pfeil-kringel-1.png'); mask-image: url('assets/img/deko/pfeil-kringel-1.png'); --format: 511 / 520; --x: 27rem; --y: 2.5rem; --w: 80px; --r: 95deg"></span>
+      <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/pfeil-kringel-1.png'); mask-image: url('assets/img/deko/pfeil-kringel-1.png'); --format: 511 / 520; --x: 16%; --y: 3rem; --w: 80px; --r: 95deg"></span>
       <span class="randkritzel randkritzel--schwarz" style="-webkit-mask-image: url('assets/img/deko/doodle-rakete.png'); mask-image: url('assets/img/deko/doodle-rakete.png'); --format: 118 / 260; --x: auto; right: 4%; --y: 1.5rem; --w: 40px; --r: 25deg"></span>
 
       <ul class="collage" aria-label="Die neusten Arbeiten"></ul>
 
       <div class="collage__fuss">
-        <img class="collage__figur" src="assets/img/figuren/zeigend.png" alt="Leo zeigt nach oben auf die Arbeiten">
         <div>
-          <p class="collage__notiz">Das sind die neusten.<br>Der Rest liegt hier:</p>
-          <a class="knopf" href="projekte.html">Mehr anzeigen</a>
+          <p class="collage__notiz">Das war noch nicht alles.</p>
+          <a class="knopf" href="projekte.html">Zeig mir alles</a>
         </div>
       </div>
       <span class="randkritzel" style="-webkit-mask-image: url('assets/img/deko/doodle-kirschen.png'); mask-image: url('assets/img/deko/doodle-kirschen.png'); --format: 260 / 232; --x: auto; right: 8%; --y: auto; bottom: 3rem; --w: 62px; --r: -10deg"></span>
       <i class="am-rand" data-k="stern" style="--y: 9rem; --w: 42px; --r: -10deg"></i>
       <i class="am-rand" data-k="blitz" data-farbe="schwarz" style="--y: 24rem; --w: 26px; --r: 14deg"></i>
       <i class="am-rand" data-k="kirschen" style="--y: 40rem; --w: 54px; --r: 6deg"></i>
-      <i data-k="pfeil-feder" data-farbe="schwarz" style="--x: 52%; --y: 3rem; --w: 44px; --r: 25deg"></i>
-      <i data-k="krone" style="--x: auto; right: 24%; --y: auto; bottom: 5rem; --w: 110px; --r: 8deg"></i>
-      <i data-k="auge" data-farbe="schwarz" style="--x: 42%; --y: auto; bottom: 2rem; --w: 30px; --r: -6deg"></i>
+      <i data-k="pfeil-feder" data-farbe="schwarz" style="--x: 70%; --y: 4rem; --w: 44px; --r: 25deg"></i>
+      <i data-k="krone" style="--x: auto; right: 12%; --y: auto; bottom: 7rem; --w: 110px; --r: 8deg"></i>
+      <i data-k="auge" data-farbe="schwarz" style="--x: 18%; --y: auto; bottom: 3rem; --w: 30px; --r: -6deg"></i>
       <i data-k="dreieck" style="--x: 70%; --y: auto; bottom: 10rem; --w: 22px; --r: 30deg"></i>
     </section>
 
