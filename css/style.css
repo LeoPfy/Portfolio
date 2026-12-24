@@ -354,11 +354,11 @@ html.js .randkritzel.ist-gezeichnet { clip-path: inset(0 0 0 0); }
 .collage {
   list-style: none;
   margin: 0 auto;
-  max-width: 1150px;
+  max-width: 1250px;
   padding: calc(var(--zeile) * 2) 0 var(--zeile);
   display: grid;
   grid-template-columns: repeat(3, 1fr);   /* die drei neusten nebeneinander */
-  gap: var(--zeile) 3.5rem;
+  gap: var(--zeile) 6rem;
   align-items: start;
 }
 .collage .zettel {
@@ -366,9 +366,9 @@ html.js .randkritzel.ist-gezeichnet { clip-path: inset(0 0 0 0); }
   width: 100%;
 }
 /* nicht alle gleich gross und nicht auf einer Linie: wirkt wie schnell hingeklebt */
-.collage .zettel:nth-child(1) { width: 88%; justify-self: start; margin-top: var(--zeile); }
-.collage .zettel:nth-child(2) { width: 76%; justify-self: start; }
-.collage .zettel:nth-child(3) { width: 86%; justify-self: end; margin-top: calc(var(--zeile) * 2); }
+.collage .zettel:nth-child(1) { width: 92%; justify-self: start; margin-top: var(--zeile); }
+.collage .zettel:nth-child(2) { width: 80%; justify-self: center; }
+.collage .zettel:nth-child(3) { width: 90%; justify-self: end; margin-top: calc(var(--zeile) * 2); }
 .collage .zettel:hover,
 .collage .zettel:focus-within { z-index: 5; }
 @media (max-width: 700px) {
@@ -609,9 +609,20 @@ html.mit-cover body { overflow: hidden; }
   left: calc(50% - var(--register-breite) / 2);
   transform: translateX(-50%);
   margin: 0;
-  color: #cfc8b8;
+  color: #f3eee2;
+  font-size: 1.6rem;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  animation: hinweis-pulsieren 1.6s ease-in-out infinite;
   font-family: var(--schrift-hand);
 }
+@keyframes hinweis-pulsieren {
+  0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+  50%      { opacity: 1;    transform: translateX(-50%) scale(1.06); }
+}
+/* der Deckel hebt sich ein wenig, wenn man mit der Maus drüberfährt */
+.cover__deckel { transition: transform 0.35s ease; }
+.cover:not(.geht-auf):hover .cover__deckel { transform: rotateY(-6deg); }
+.cover.geht-auf .cover__deckel { transition: none; }
 
 /* ---------- Fehlerseite (404) ---------- */
 

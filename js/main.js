@@ -57,7 +57,7 @@ async function schriftzug() {
 
 // ---------- Cover ----------
 // Beim ersten Besuch: Gummiband springt weg, der Umschlag klappt nach links auf.
-// Auf Klick sofort, sonst nach einem kurzen Moment von selbst.
+// Geht nur auf, wenn man draufklickt (oder Enter / Leertaste drückt).
 function coverAufklappen() {
   const html = document.documentElement;
   if (!html.classList.contains("mit-cover")) return Promise.resolve();
@@ -69,6 +69,7 @@ function coverAufklappen() {
       if (offen) return;
       offen = true;
       try { sessionStorage.setItem("cover-gesehen", "1"); } catch (_) {}
+      cover.classList.add("geht-auf");
       gsap.timeline({
         onComplete: () => {
           html.classList.remove("mit-cover");
@@ -83,8 +84,7 @@ function coverAufklappen() {
       setTimeout(() => { html.classList.remove("mit-cover"); fertig(); }, 2500);
     };
     cover.addEventListener("click", oeffnen);
-    addEventListener("keydown", oeffnen, { once: true });
-    setTimeout(oeffnen, 1400);
+    addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") oeffnen(); });
   });
 }
 
