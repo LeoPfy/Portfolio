@@ -586,31 +586,102 @@ function ichFigur(seite) {
 }
 
 // ---------- Kritzeleien ----------
-// Im HTML reicht <i data-k="stern" style="--x: ..; --y: ..; --w: ..; --r: .."></i>.
-// Hier kommen Bild, Seitenverhältnis und Farbe dazu. data-farbe="schwarz" macht sie schwarz,
-// die Klasse "am-rand" setzt sie links neben den roten Randstrich.
 const KRITZEL_FORMAT = {
-  "doodle-auge": "260 / 168", "doodle-baum": "175 / 260", "doodle-blitz": "130 / 260", "doodle-blume": "260 / 227",
-  "doodle-brille": "260 / 133", "doodle-dreieck": "260 / 211", "doodle-fernseher": "260 / 253", "doodle-flasche": "142 / 260",
-  "doodle-kirschen": "260 / 232", "doodle-krone": "260 / 173", "doodle-rakete": "118 / 260", "doodle-skateboard": "260 / 241",
-  "doodle-stern": "242 / 260", "pfeil-block": "494 / 520", "pfeil-dick": "407 / 520", "pfeil-einfach": "360 / 520",
-  "pfeil-feder": "446 / 520", "pfeil-kringel-1": "511 / 520", "pfeil-kringel-2": "411 / 520",
-  "kreis-kurz": "520 / 222", "kreis-lang": "520 / 196",
+  krone: 260 / 173, blume: 260 / 227, blitz: 130 / 260, skateboard: 260 / 241, auge: 260 / 168, baum: 175 / 260,
+  kirschen: 260 / 232, rakete: 118 / 260, brille: 260 / 133, stern: 242 / 260, fernseher: 260 / 253,
+  dreieck: 260 / 211, flasche: 142 / 260,
 };
-function kritzelVorbereiten(seite) {
-  const skript = document.querySelector('script[src*="main.js"]');
-  const basis = skript.src.replace(/js\/main\.js.*$/, "");
-  seite.querySelectorAll("[data-k]").forEach((el) => {
-    const k = el.dataset.k;
-    const datei = /^(pfeil|kreis)/.test(k) ? k : "doodle-" + k;
-    const bild = `url("${basis}assets/img/deko/${datei}.png")`;
-    el.classList.add("randkritzel");
-    if (el.dataset.farbe === "schwarz") el.classList.add("randkritzel--schwarz");
-    el.style.webkitMaskImage = bild;
-    el.style.maskImage = bild;
-    el.style.setProperty("--format", KRITZEL_FORMAT[datei]);
-    el.setAttribute("aria-hidden", "true");
+const KRITZEL_GROESSEN = [84, 40, 62, 104, 34, 72, 48];   // längere Seite in px, reihum
+
+// Verteilt die Kritzeleien auf dem freien Papier: überall etwa gleich viel Abstand,
+// nie auf Text, Bildern oder dem roten Rand. Rechnet sich für jede Seitenlänge selbst aus.
+function kritzeleienVerteilen(seite) {
+  const blatt = seite.getBoundingClientRect();
+  if (!blatt.width) return;
+  const masse = `${Math.round(blatt.width)}x${Math.round(seite.offsetHeight / 8)}`;
+  if (seite.dataset.verteilt === masse) return;
+  seite.dataset.verteilt = masse;
+  seite.querySelectorAll(":scope > .randkritzel").forEach((el) => el.remove());
+
+  // 1. Was ist belegt? Bilder über ihren Platz im Layout (ohne laufende Animation), Text über die echten Zeilen
+  const belegt = [];
+  const bloecke = "#vorne, .daumenkino, .zettel, .foto, .eingeklebt, .heft, .fuss__figur, .knopf, button, canvas, img:not(.klebeband)";
+  seite.querySelectorAll(bloecke).forEach((el) => {
+    if (!el.offsetWidth || el.parentElement.closest("#vorne, .daumenkino, .zettel, .foto, .eingeklebt, .heft")) return;
+    let x = 0, y = 0;
+    for (let e = el; e && e !== seite; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+    const ganzeBreite = el.matches("#vorne, .daumenkino");   // neben Name und Daumenkino bleibt es leer
+    const band = el.matches(".zettel, .foto, .eingeklebt") ? 18 : 0;   // Klebestreifen schauen über die Ecken hinaus
+    belegt.push([ganzeBreite ? 0 : x - band, y - band, ganzeBreite ? blatt.width : x + el.offsetWidth + band, y + el.offsetHeight + band]);
   });
+  seite.querySelectorAll("h1, h2, p, dt, dd, a").forEach((el) => {
+    if (el.closest("#vorne, .daumenkino, .zettel, .eingeklebt, .heft")) return;
+    const text = document.createRange();
+    text.selectNodeContents(el);
+    const r = text.getBoundingClientRect();
+    if (r.width) belegt.push([r.left - blatt.left, r.top - blatt.top, r.right - blatt.left, r.bottom - blatt.top]);
+  });
+  const rand = parseFloat(getComputedStyle(seite).paddingLeft) - 32;   // der rote Strich
+  belegt.push([rand, 0, rand, seite.offsetHeight]);
+
+  // 2. Freie Punkte mit ihrem Abstand zum nächsten Hindernis
+  const schmal = blatt.width < 700;
+  const luft = schmal ? 10 : 24;
+  const punkte = [];
+  for (let y = 30; y < seite.offsetHeight - 30; y += 14) {
+    for (let x = 20; x < blatt.width - 30; x += 14) {
+      const frei = x < rand ? 8 : luft;      // links vom roten Strich ist es eng
+      let platz = Math.min(x, blatt.width - 16 - x, y, seite.offsetHeight - y);
+      for (const [l, o, r, u] of belegt) {
+        const d = Math.hypot(Math.max(l - x, 0, x - r), Math.max(o - y, 0, y - u));
+        if (d < platz) platz = d;
+        if (platz < frei) break;
+      }
+      if (platz - frei >= 12) punkte.push({ x, y, platz: platz - frei, naechste: Infinity });
+    }
+  }
+
+  // 3. Immer den Platz nehmen, der am dichtesten an den bisherigen liegt, aber nie näher als der Abstand
+  const abstand = schmal ? 130 : 230;
+  const namen = Object.keys(KRITZEL_FORMAT);
+  const versatz = { "index.html": 0, "projekte.html": 4, "projekt.html": 7, "ich.html": 2, "post.html": 10 }[seite.dataset.seite] ?? 5;
+  for (let n = 0; n < 80; n++) {
+    let ort = null, radius;
+    for (const wunsch of [KRITZEL_GROESSEN[(n + versatz) % KRITZEL_GROESSEN.length] * (schmal ? 0.7 : 1), 48, 30]) {
+      radius = wunsch / 2;
+      for (const p of punkte) {
+        if (p.platz < radius || p.naechste - radius < abstand) continue;
+        if (!ort || p.naechste < ort.naechste) ort = p;
+      }
+      if (ort) break;
+    }
+    if (!ort) break;
+    for (const p of punkte) p.naechste = Math.min(p.naechste, Math.hypot(p.x - ort.x, p.y - ort.y) - radius);
+
+    const name = namen[(n + versatz) % namen.length], format = KRITZEL_FORMAT[name];
+    const breite = format > 1 ? radius * 2 : radius * 2 * format;
+    const el = document.createElement("i");
+    el.className = `randkritzel${n % 2 ? " randkritzel--schwarz" : ""}`;
+    el.setAttribute("aria-hidden", "true");
+    const bild = `url("${KRITZEL_ORDNER}doodle-${name}.png")`;
+    el.style.webkitMaskImage = el.style.maskImage = bild;
+    Object.entries({ "--format": format, "--w": `${breite}px`, "--x": `${ort.x - breite / 2}px`, "--y": `${ort.y - breite / format / 2}px`, "--r": `${((n * 47) % 37) - 18}deg` })
+      .forEach(([k, v]) => el.style.setProperty(k, v));
+    seite.append(el);
+  }
+}
+const KRITZEL_ORDNER = document.querySelector('script[src*="main.js"]').src.replace(/js\/main\.js.*$/, "assets/img/deko/");
+
+// Neu verteilen, wenn sich die Seite verändert (Filter, Fenstergrösse, nachgeladene Bilder)
+function kritzeleienBeobachten(seite) {
+  let timer;
+  const neu = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { kritzeleienVerteilen(seite); setTimeout(() => dispatchEvent(new Event("scroll")), 60); }, 250);
+  };
+  const waechter = new ResizeObserver(neu);
+  waechter.observe(seite);
+  beimVerlassen.push(() => { clearTimeout(timer); waechter.disconnect(); });
 }
 
 // ---------- Tusche-Spur am Mauszeiger ----------
@@ -685,16 +756,11 @@ function tuscheSpur() {
 function kritzeln(seite) {
   // Bewusst über die Position im Fenster und nicht mit IntersectionObserver:
   // die Randkritzel sind per clip-path unsichtbar und würden sonst nie "gesehen".
-  const offen = new Set(seite.querySelectorAll(".notiz:not(.ist-gezeichnet), .randkritzel:not(.ist-gezeichnet)"));
   function pruefen() {
-    offen.forEach((el) => {
+    seite.querySelectorAll(".notiz:not(.ist-gezeichnet), .randkritzel:not(.ist-gezeichnet)").forEach((el) => {
       const r = el.getBoundingClientRect();
-      if (r.top < innerHeight * 0.85 && r.bottom > 0) {
-        el.classList.add("ist-gezeichnet");
-        offen.delete(el);
-      }
+      if (r.top < innerHeight * 0.85 && r.bottom > 0) el.classList.add("ist-gezeichnet");
     });
-    if (!offen.size) removeEventListener("scroll", pruefen);
   }
   addEventListener("scroll", pruefen, { passive: true });
   beimVerlassen.push(() => removeEventListener("scroll", pruefen));
@@ -732,7 +798,7 @@ async function fehlerKino() {
 // ---------- Eine Seite aufbauen und starten ----------
 // Aufbauen: alles, was die Seite zum Anschauen braucht (geht auch, wenn sie noch unsichtbar bereitliegt)
 function aufbauen(seite, url) {
-  kritzelVorbereiten(seite);
+  seite.dataset.seite = url.pathname.split("/").pop() || "index.html";
   const teile = [daumenkinosAufbauen(seite)];
   if (seite.querySelector(".schriftzug") && nameSteht) teile.push(nameHinstellen(seite));
   if (seite.querySelector(".collage")) teile.push(neusteArbeiten(seite));
@@ -745,7 +811,9 @@ function aufbauen(seite, url) {
 function starten(seite, umgeblaettert) {
   if (seite.dataset.titel) document.title = seite.dataset.titel;
   lineBoil();
+  kritzeleienVerteilen(seite);
   kritzeln(seite);
+  kritzeleienBeobachten(seite);
   daumenkinos(seite);
   hinkleben(seite, umgeblaettert);
   if (seite.querySelector(".schriftzug")) intro(seite);
@@ -797,10 +865,11 @@ function blaettern() {
       huelle.append(neu);
       await aufbauen(neu, new URL(ziel));
       // was gleich zu sehen ist, soll schon geladen und gezeichnet sein
-      neu.querySelectorAll(".notiz, .randkritzel").forEach((el) => imBild(el) && el.classList.add("ist-gezeichnet"));
       const bilder = [...neu.querySelectorAll("img")].filter(imBild);
       bilder.forEach((b) => (b.loading = "eager"));
       await Promise.race([Promise.all(bilder.map(bildGeladen)), pause(1200)]);
+      kritzeleienVerteilen(neu);
+      neu.querySelectorAll(".notiz, .randkritzel").forEach((el) => imBild(el) && el.classList.add("ist-gezeichnet"));
       return neu;
     }
     const bereit = holen();

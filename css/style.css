@@ -863,7 +863,6 @@ html.mit-cover { overflow: hidden; }
 }
 
 /* Kritzel links neben dem roten Randstrich */
-.randkritzel.am-rand { left: calc(var(--rand) * -1 - 1.4rem); max-width: calc(var(--rand) - 0.8rem); }
 
 /* ---------- Werke: Titel und Filter mittig ---------- */
 .zeug { text-align: center; }
