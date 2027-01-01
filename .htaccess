@@ -10,3 +10,10 @@ ErrorDocument 404 /404.html
 
 # Schrift richtig ausliefern
 AddType font/ttf .ttf
+
+# Browser fragt bei Seiten, Styles und Skripten immer nach, ob es etwas Neues gibt
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|css|js|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

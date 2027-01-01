@@ -781,15 +781,27 @@ html.mit-cover { overflow: hidden; }
 .projekt__infos dt { font-family: var(--schrift-hand); color: var(--rot); }
 .projekt__infos dd { margin: 0; }
 
-.projekt__hauptbild {
-  max-width: 820px;
-  margin-bottom: calc(var(--zeile) * 2);
-  --r: -1deg;
+/* Bild links, Text daneben */
+.projekt__haupt {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--zeile) * 2) 4rem;
+  margin-bottom: calc(var(--zeile) * 3);
 }
+.projekt__hauptbild { flex: 0 1 auto; max-width: 58%; --r: -1deg; }
+/* nie grösser als das Original und immer ganz auf dem Bildschirm */
+.projekt__hauptbild.eingeklebt > img:not(.klebeband),
+.projekt__hauptbild.eingeklebt > video { display: block; width: auto; max-width: 100%; max-height: 65vh; }
 .projekt__hauptbild .klebeband--links { left: 6%; transform: rotate(-25deg); }
 .projekt__hauptbild .klebeband--rechts { left: auto; right: 6%; transform: rotate(22deg); }
 
-.projekt__text { max-width: 40rem; margin-bottom: calc(var(--zeile) * 2); }
+.projekt__text { flex: 1 1 18rem; max-width: 40rem; }
+.projekt__text > p:first-child { margin-top: 0; }
+@media (max-width: 1000px) {
+  .projekt__haupt { flex-direction: column; }
+  .projekt__hauptbild { max-width: 100%; }
+  .projekt__text { flex: none; }
+}
 
 .projekt__galerie {
   display: grid;
