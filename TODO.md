@@ -12,6 +12,7 @@
   - Prozess-Skizzen (für „Aus dem Skizzenbuch“)
   - Titel, kurze Notiz, Jahr, Kategorie (Animation · Illustration · Grafik · Web), Beschreibung, Tools, Auftraggeber
   - Reihenfolge: die neusten zuerst (die ersten 6 erscheinen auf der Startseite)
+- [ ] **Fankultur-Blog: fehlende Bilder im CMS ergänzen** (Logo, Illustrationen, Logo-Skizzen ins Feld „Skizzen“)
 - [ ] **Animations-Vorschau beim Hover:** pro Animation ein kurzes MP4 (Loop, 3–5 Sek., ohne Ton)
 - [ ] **Texte:** Untertitel Startseite, „Über mich“ (grauer Platzhalter), Notizen der Daumenkinos (falls ändern)
 - [ ] *Optional:* Klebestreifen mit halbtransparenter grauer Füllung (30–40 %)

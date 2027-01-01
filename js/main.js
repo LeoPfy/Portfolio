@@ -642,7 +642,7 @@ function kritzeleienVerteilen(seite) {
   }
 
   // 3. Immer den Platz nehmen, der am dichtesten an den bisherigen liegt, aber nie näher als der Abstand
-  const abstand = schmal ? 130 : 230;
+  const abstand = schmal ? 230 : 400;
   const namen = Object.keys(KRITZEL_FORMAT);
   const versatz = { "index.html": 0, "projekte.html": 4, "projekt.html": 7, "ich.html": 2, "post.html": 10 }[seite.dataset.seite] ?? 5;
   for (let n = 0; n < 80; n++) {
