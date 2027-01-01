@@ -1002,3 +1002,9 @@ html.js .blatt-vorschau .randkritzel { transition: none; }
 .heft-fenster { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 1rem; border: 0; background: var(--papier); color: var(--tusche); overflow: hidden; }
 .heft-fenster[open] { display: grid; align-items: center; }
 .heft-fenster .heft { --hoehe: calc(100dvh - 8rem); padding: 0; min-width: 0; }
+
+/* ---------- Werk-Seite: Titel, Notiz und Angaben mittig ---------- */
+.projekt__kopf, .projekt__heft { text-align: center; }
+.projekt__infos { justify-content: center; }
+.zurueck { gap: 1.9rem; }
+.zurueck:hover, .zurueck:focus-visible { color: var(--rot); }
