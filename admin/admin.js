@@ -93,7 +93,8 @@ document.querySelectorAll(".upload").forEach((feld) => {
 
   function aufnehmen(dateien) {
     fehler.hidden = true;
-    dateien = mehrere ? [...dateien] : [...dateien].slice(0, 1);
+    // mehrere aufs Mal: nach Dateiname sortieren, Seite 2 kommt vor Seite 10
+    dateien = mehrere ? [...dateien].sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true })) : [...dateien].slice(0, 1);
     dateien.forEach((datei) => {
       if (!typen.includes(datei.type)) return melden(`${datei.name}: ${video ? "Bitte ein MP4 nehmen." : "Bitte ein JPG, PNG oder WebP nehmen."}`);
       const li = document.createElement("li");

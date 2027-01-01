@@ -6,13 +6,14 @@ login_noetig();
 
 $id = (int) ($_GET['id'] ?? 0);
 $werk = ['titel' => '', 'notiz' => '', 'beschreibung' => '', 'jahr' => date('Y'), 'tools' => '', 'auftraggeber' => '', 'bild' => '', 'video' => '', 'sichtbar' => 0];
-$bilder = $skizzen = $gewaehlt = [];
+$bilder = $skizzen = $seiten = $gewaehlt = [];
 
 if ($id) {
     $werk = abfrage('SELECT * FROM projekte WHERE id = ?', [$id])->fetch();
     if (!$werk) { meldung('Dieses Werk gibt es nicht mehr.'); weiter('index.php'); }
     $bilder = abfrage("SELECT datei FROM medien WHERE projekt_id = ? AND art = 'bild' ORDER BY position, id", [$id])->fetchAll(PDO::FETCH_COLUMN);
     $skizzen = abfrage("SELECT datei FROM medien WHERE projekt_id = ? AND art = 'skizze' ORDER BY position, id", [$id])->fetchAll(PDO::FETCH_COLUMN);
+    $seiten = abfrage("SELECT datei FROM medien WHERE projekt_id = ? AND art = 'seite' ORDER BY position, id", [$id])->fetchAll(PDO::FETCH_COLUMN);
     $gewaehlt = array_map('intval', abfrage('SELECT kategorie_id FROM projekt_kategorie WHERE projekt_id = ?', [$id])->fetchAll(PDO::FETCH_COLUMN));
 }
 $alle_kategorien = abfrage('SELECT id, name FROM kategorien ORDER BY position, id')->fetchAll();
@@ -44,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (is_string($video) && datei_ok($video, true)) $werk['video'] = $video;
     $bilder = $dateien('bilder');
     $skizzen = $dateien('skizzen');
+    $seiten = $dateien('seiten');
     $gewaehlt = array_values(array_intersect(
         array_map('intval', array_column($alle_kategorien, 'id')),
         array_map('intval', is_array($_POST['kategorien'] ?? null) ? $_POST['kategorien'] : [])
@@ -66,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id = (int) db()->lastInsertId();
         }
         abfrage('DELETE FROM medien WHERE projekt_id = ?', [$id]);
-        foreach (['bild' => $bilder, 'skizze' => $skizzen] as $art => $liste) {
+        foreach (['bild' => $bilder, 'skizze' => $skizzen, 'seite' => $seiten] as $art => $liste) {
             foreach ($liste as $n => $datei) abfrage('INSERT INTO medien (projekt_id, art, datei, position) VALUES (?, ?, ?, ?)', [$id, $art, $datei, $n]);
         }
         abfrage('DELETE FROM projekt_kategorie WHERE projekt_id = ?', [$id]);
@@ -137,6 +139,7 @@ kopf($id ? $werk['titel'] : 'Neues Werk');
     upload_feld('Video', 'MP4, ersetzt auf der Seite des Werks das Titelbild', 'video', $werk['video'] !== '' ? [$werk['video']] : [], false, true);
     upload_feld('Weitere Bilder', 'mehrere aufs Mal, Reihenfolge durch Ziehen', 'bilder', $bilder, true);
     upload_feld('Skizzen', 'erscheinen unter „So fing es an“', 'skizzen', $skizzen, true);
+    upload_feld('Seiten zum Blättern', 'für Broschüren: alle Seiten einzeln, sortiert nach der Nummer im Dateinamen', 'seiten', $seiten, true);
     ?>
   </div>
   <div class="leiste">

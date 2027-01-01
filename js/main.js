@@ -378,6 +378,7 @@ async function projektDetail(blatt, url) {
       .join("");
 
   seite.querySelector(".projekt > .projekt__galerie").innerHTML = galerie(p.bilder || []);
+  if (p.seiten?.length) heftAufbauen(seite.querySelector(".projekt__heft"), p.seiten, p.titel);
   if (p.skizzen?.length) {
     const skizzen = seite.querySelector(".projekt__skizzen");
     skizzen.hidden = false;
@@ -388,6 +389,153 @@ async function projektDetail(blatt, url) {
   const link = seite.querySelector(".naechstes");
   link.href = `projekt.html?p=${encodeURIComponent(naechstes.slug)}`;
   link.querySelector(".naechstes__titel").textContent = naechstes.titel;
+}
+
+// ---------- Heft zum Durchblättern (Broschüren, Magazine) ----------
+// Am Computer immer eine Doppelseite, das Cover liegt allein; auf dem Handy einzelne Seiten.
+function heftAufbauen(bereich, seiten, titel) {
+  const schmal = matchMedia("(max-width: 700px)");
+  bereich.hidden = false;
+  bereich.querySelector(".heft-platz").innerHTML = `
+    <div class="heft" role="group" aria-label="Heft zum Durchblättern">
+      <div class="heft__buch">
+        <div class="heft__seite heft__seite--links"></div>
+        <div class="heft__seite heft__seite--rechts"></div>
+      </div>
+      <div class="heft__leiste">
+        <button type="button" class="heft__zurueck" aria-label="Zurückblättern">←</button>
+        <span class="heft__stand" role="status"></span>
+        <button type="button" class="heft__weiter" aria-label="Weiterblättern">→</button>
+        <button type="button" class="heft__gross">Gross ansehen</button>
+      </div>
+    </div>`;
+  const platz = bereich.querySelector(".heft-platz");
+  const heft = platz.firstElementChild;
+  const [buch, links, rechts, stand, zurueck, weiter, gross] =
+    [".heft__buch", ".heft__seite--links", ".heft__seite--rechts", ".heft__stand", ".heft__zurueck", ".heft__weiter", ".heft__gross"].map((s) => heft.querySelector(s));
+
+  // Aufschläge: [links, rechts] mit Seitennummern ab 0, null = keine Seite
+  let aufschlaege, jetzt = 0, blaettert = false;
+  function einteilen() {
+    const seite = aufschlaege ? aufschlaege[jetzt].find((n) => n !== null) : 0;
+    aufschlaege = [];
+    if (schmal.matches) seiten.forEach((_, n) => aufschlaege.push([null, n]));
+    else for (let n = -1; n < seiten.length; n += 2) aufschlaege.push([n < 0 ? null : n, n + 1 < seiten.length ? n + 1 : null]);
+    jetzt = aufschlaege.findIndex((a) => a.includes(seite));
+    heft.classList.toggle("heft--einzeln", schmal.matches);
+    hinlegen();
+  }
+
+  const bild = (n) => (n === null ? "" : `<img src="${seiten[n]}" alt="${sicher(titel)}, Seite ${n + 1}" draggable="false">`);
+  function fuellen(feld, n) {
+    if (feld.dataset.n === String(n)) return;
+    feld.dataset.n = n;
+    feld.innerHTML = bild(n);
+  }
+  function hinlegen() {
+    const [l, r] = aufschlaege[jetzt];
+    fuellen(links, l);
+    fuellen(rechts, r);
+    beschriften();
+    // Nachbarseiten schon laden, damit das Blättern nicht stockt
+    [jetzt + 1, jetzt - 1].forEach((i) => aufschlaege[i]?.forEach((n) => n !== null && (new Image().src = seiten[n])));
+  }
+  function beschriften() {
+    const nummern = aufschlaege[jetzt].filter((n) => n !== null).map((n) => n + 1);
+    stand.textContent = `${nummern.join("-")} von ${seiten.length}`;
+    zurueck.disabled = jetzt === 0;
+    weiter.disabled = jetzt === aufschlaege.length - 1;
+    // ein einzelnes Blatt (Cover, Rückseite) liegt in der Mitte
+    const [l, r] = aufschlaege[jetzt];
+    buch.style.setProperty("--schieben", schmal.matches || (l !== null && r !== null) ? "0%" : l === null ? "-25%" : "25%");
+  }
+
+  async function blaettere(richtung) {
+    const ziel = jetzt + richtung;
+    if (blaettert || !aufschlaege[ziel]) return;
+    blaettert = true;
+    const vor = richtung > 0, alt = aufschlaege[jetzt], neu = aufschlaege[ziel];
+    // Das Blatt, das sich dreht: vorne die alte, hinten die neue Seite
+    const blatt = document.createElement("div");
+    blatt.className = `heft__blatt heft__blatt--${vor || schmal.matches ? "rechts" : "links"}`;
+    const vorne = schmal.matches ? (vor ? alt[1] : neu[1]) : vor ? alt[1] : alt[0];
+    const hinten = schmal.matches ? null : vor ? neu[0] : neu[1];
+    blatt.innerHTML = `<div class="heft__vorne">${bild(vorne)}</div><div class="heft__hinten">${bild(hinten)}</div>`;
+    const warten = (ms) => new Promise((f) => setTimeout(f, ms));
+    await Promise.race([Promise.all([...blatt.querySelectorAll("img")].map(bildGeladen)), warten(1500)]);
+
+    jetzt = ziel;
+    buch.append(blatt);
+    beschriften();
+    // Unter dem Blatt liegt schon die neue Seite
+    if (schmal.matches) { if (vor) fuellen(rechts, neu[1]); }
+    else vor ? fuellen(rechts, neu[1]) : fuellen(links, neu[0]);
+    const winkel = schmal.matches ? (vor ? [0, -110] : [-110, 0]) : vor ? [0, -180] : [0, 180];
+    const dauer = 650;
+    const drehung = blatt.animate(winkel.map((w) => ({ transform: `rotateY(${w}deg)` })), { duration: dauer, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" });
+    await Promise.race([drehung.finished, warten(dauer + 300)]);
+    hinlegen();
+    await Promise.race([Promise.all([...buch.querySelectorAll(":scope > .heft__seite img")].map(bildGeladen)), warten(500)]);
+    blatt.remove();
+    blaettert = false;
+  }
+  heft.blaettere = blaettere;
+
+  zurueck.addEventListener("click", () => blaettere(-1));
+  weiter.addEventListener("click", () => blaettere(1));
+  let wischStart = null, gewischt = false;
+  buch.addEventListener("touchstart", (e) => { wischStart = e.touches.length === 1 ? e.touches[0].clientX : null; gewischt = false; }, { passive: true });
+  buch.addEventListener("touchend", (e) => {
+    if (wischStart === null) return;
+    const weg = e.changedTouches[0].clientX - wischStart;
+    if (Math.abs(weg) > 40) { gewischt = true; blaettere(weg < 0 ? 1 : -1); }
+  });
+  buch.addEventListener("click", (e) => {
+    if (gewischt) return void (gewischt = false);
+    const mitte = buch.getBoundingClientRect();
+    const [l, r] = aufschlaege[jetzt];
+    if (l === null && !schmal.matches) return blaettere(1);      // Cover: aufschlagen
+    if (r === null) return blaettere(-1);
+    blaettere(e.clientX > mitte.left + mitte.width / 2 ? 1 : -1);
+  });
+
+  // Gross ansehen: das gleiche Heft in einem Fenster über allem (Esc schliesst)
+  const fenster = document.createElement("dialog");
+  fenster.className = "heft-fenster";
+  fenster.setAttribute("aria-label", titel);
+  bereich.append(fenster);
+  gross.addEventListener("click", () => {
+    if (fenster.open) return fenster.close();
+    platz.style.minHeight = `${platz.offsetHeight}px`;           // damit die Seite darunter nicht springt
+    fenster.append(heft);
+    gross.textContent = "Schliessen";
+    fenster.showModal();
+  });
+  fenster.addEventListener("close", () => {
+    platz.append(heft);
+    platz.style.minHeight = "";
+    gross.textContent = "Gross ansehen";
+    gross.focus();
+  });
+  fenster.addEventListener("click", (e) => e.target === fenster && fenster.close());
+
+  // Format der Seiten vom Cover übernehmen
+  const cover = new Image();
+  cover.onload = () => heft.style.setProperty("--format", cover.naturalWidth / cover.naturalHeight);
+  cover.src = seiten[0];
+  schmal.addEventListener("change", einteilen);
+  einteilen();
+}
+
+// Blättern mit den Pfeiltasten, solange die Seite offen ist
+function heftTasten(heft) {
+  const taste = (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.target.closest?.("video, input, textarea")) return;
+    if (e.key === "ArrowRight") heft.blaettere(1);
+    if (e.key === "ArrowLeft") heft.blaettere(-1);
+  };
+  addEventListener("keydown", taste);
+  beimVerlassen.push(() => removeEventListener("keydown", taste));
 }
 
 // ---------- Winkende Figur ----------
@@ -592,6 +740,7 @@ function starten(seite, umgeblaettert) {
   hinkleben(seite, umgeblaettert);
   if (seite.querySelector(".schriftzug")) intro(seite);
   if (seite.querySelector(".ich__figur")) ichFigur(seite);
+  if (seite.querySelector(".heft")) heftTasten(seite.querySelector(".heft"));
   if (seite.querySelector(".fehlerseite__kino")) fehlerKino();
   ScrollTrigger.refresh();
 }

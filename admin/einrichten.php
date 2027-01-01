@@ -91,7 +91,7 @@ function bisherige_uebernehmen(): void
             $p['tools'] ?? '', $p['auftraggeber'] ?? '', $p['bild'], $p['video'] ?? '', $i,
         ]);
         $id = (int) db()->lastInsertId();
-        foreach (['bild' => 'bilder', 'skizze' => 'skizzen'] as $art => $liste) {
+        foreach (['bild' => 'bilder', 'skizze' => 'skizzen', 'seite' => 'seiten'] as $art => $liste) {
             foreach ($p[$liste] ?? [] as $n => $datei) abfrage('INSERT INTO medien (projekt_id, art, datei, position) VALUES (?, ?, ?, ?)', [$id, $art, $datei, $n]);
         }
         foreach ($p['kategorien'] ?? [] as $k) {

@@ -62,12 +62,13 @@ senden "$ORT/boese" 0 1 1 | enthaelt '"fehler"' || fehler "Falsche Datei als Vid
 
 # Werk anlegen: versteckt nur in der Vorschau, sichtbar auch auf der Webseite, dann löschen
 KAT=$(hol "$A/werk.php" | grep -oP 'name="kategorien\[\]" value="\K\d+' | sed -n 1,2p)
-werk() { status "$A/werk.php$1" -d "csrf=$S" --data-urlencode 'titel=Grüsse "Test" & <b>Mehr</b>' -d 'jahr=2026' $(for k in $KAT; do echo "-d kategorien[]=$k"; done) -d "bild[]=$BILD" -d 'speichern=1' "${@:2}"; }
+werk() { status "$A/werk.php$1" -d "csrf=$S" --data-urlencode 'titel=Grüsse "Test" & <b>Mehr</b>' -d 'jahr=2026' $(for k in $KAT; do echo "-d kategorien[]=$k"; done) -d "bild[]=$BILD" -d "seiten[]=$BILD" -d "seiten[]=assets/img/figuren/zeigend.png" -d 'speichern=1' "${@:2}"; }
 ID=$(werk '' | grep -oP 'id=\K\d+') || fehler "Werk anlegen klappt nicht"
 [ "$(json 'count($d["projekte"])')" = "$VORHER" ] || fehler "Verstecktes Werk ist öffentlich"
 hol "$A/vorschau.php" | enthaelt 'gruesse-test-b-mehr-b' || fehler "Werk fehlt in der Vorschau"
 werk "?id=$ID" -d 'sichtbar=1' > /dev/null
 [ "$(json '$d["projekte"][0]["slug"] . count($d["projekte"][0]["kategorien"])')" = gruesse-test-b-mehr-b2 ] || fehler "Sichtbares Werk ist nicht zuoberst auf der Webseite"
+[ "$(json 'implode(",", $d["projekte"][0]["seiten"])')" = "$BILD,assets/img/figuren/zeigend.png" ] || fehler "Seiten zum Blättern fehlen"
 [[ $(status "$A/index.php" -d "csrf=$S" $(hol "$A/index.php" | grep -oP 'data-id="\K\d+' | tac | sed 's/^/-d reihenfolge[]=/')) == 204* ]] || fehler "Sortieren klappt nicht"
 [ "$(json 'end($d["projekte"])["slug"]')" = gruesse-test-b-mehr-b ] || fehler "Reihenfolge stimmt nicht"
 [[ $(status "$A/kategorien.php" -d "csrf=$S&name=Neu") == 302* ]] || fehler "Kategorie anlegen klappt nicht"

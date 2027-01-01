@@ -40,7 +40,7 @@ function werke_daten(bool $mit_versteckten): array
             'jahr' => $p['jahr'] === null ? null : (int) $p['jahr'],
             'bild' => $p['bild'], 'video' => $p['video'],
             'beschreibung' => $p['beschreibung'], 'tools' => $p['tools'], 'auftraggeber' => $p['auftraggeber'],
-            'bilder' => $medien[$p['id']]['bild'] ?? [], 'skizzen' => $medien[$p['id']]['skizze'] ?? [],
+            'bilder' => $medien[$p['id']]['bild'] ?? [], 'skizzen' => $medien[$p['id']]['skizze'] ?? [], 'seiten' => $medien[$p['id']]['seite'] ?? [],
         ];
         $werke[] = array_filter($werk, fn($w) => $w !== null && $w !== '' && $w !== []);   // Leeres weglassen
     }
