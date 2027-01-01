@@ -365,7 +365,7 @@ async function projektDetail(blatt, url) {
   const medium = haupt.querySelector("video, img:not(.klebeband)");
   const einpassen = () => {
     const format = (medium.videoWidth || medium.naturalWidth) / (medium.videoHeight || medium.naturalHeight);
-    if (format > 0) haupt.style.setProperty("--breite", `${Math.min(520, Math.round(360 * Math.sqrt(format)))}px`);
+    if (format > 0) haupt.style.setProperty("--breite", `${Math.min(360, Math.round(250 * Math.sqrt(format)))}px`);
   };
   if (medium) {
     medium.addEventListener(p.video ? "loadedmetadata" : "load", einpassen);
