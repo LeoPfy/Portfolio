@@ -785,13 +785,14 @@ html.mit-cover { overflow: hidden; }
 .projekt__haupt {
   display: flex;
   align-items: flex-start;
+  justify-content: center;
   gap: calc(var(--zeile) * 2) 4rem;
   margin-bottom: calc(var(--zeile) * 3);
 }
 .projekt__hauptbild { flex: 0 1 auto; max-width: 58%; --r: -1deg; }
-/* nie grösser als das Original und immer ganz auf dem Bildschirm */
+/* Alle Titelbilder haben etwa gleich viel Fläche, egal ob hoch oder quer (--breite rechnet main.js aus) */
 .projekt__hauptbild.eingeklebt > img:not(.klebeband),
-.projekt__hauptbild.eingeklebt > video { display: block; width: auto; max-width: 100%; max-height: 65vh; }
+.projekt__hauptbild.eingeklebt > video { display: block; width: var(--breite, 360px); max-width: 100%; height: auto; }
 .projekt__hauptbild .klebeband--links { left: 6%; transform: rotate(-25deg); }
 .projekt__hauptbild .klebeband--rechts { left: auto; right: 6%; transform: rotate(22deg); }
 
@@ -837,7 +838,7 @@ html.mit-cover { overflow: hidden; }
     border-top: 2px solid var(--tusche);
     z-index: 10;               /* auf dem Handy als Leiste über allem */
   }
-  .seite { z-index: auto; }
+  .seite { z-index: auto; overflow-x: clip; }   /* Klebestreifen fliegen sonst über den Rand hinaus */
   .lasche {
     width: auto;
     margin: 0;

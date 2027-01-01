@@ -361,6 +361,16 @@ async function projektDetail(blatt, url) {
       ? `<video src="${p.video}" ${p.bild ? `poster="${p.bild}"` : ""} controls loop muted playsinline></video>`
       : p.bild ? `<img src="${p.bild}" alt="${sicher(p.titel)}">` : ""
   );
+  // Gleiche Fläche für alle: Hochformate werden schmaler, Querformate breiter
+  const medium = haupt.querySelector("video, img:not(.klebeband)");
+  const einpassen = () => {
+    const format = (medium.videoWidth || medium.naturalWidth) / (medium.videoHeight || medium.naturalHeight);
+    if (format > 0) haupt.style.setProperty("--breite", `${Math.min(520, Math.round(360 * Math.sqrt(format)))}px`);
+  };
+  if (medium) {
+    medium.addEventListener(p.video ? "loadedmetadata" : "load", einpassen);
+    if (medium.complete) einpassen();
+  }
 
   seite.querySelector(".projekt__text").innerHTML = (p.beschreibung || "")
     .split("\n")
