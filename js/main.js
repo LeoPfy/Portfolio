@@ -353,23 +353,26 @@ async function projektDetail(blatt, url) {
     .map(([name, wert]) => `<div><dt>${name}</dt><dd>${sicher(String(wert))}</dd></div>`)
     .join("");
 
-  // Hauptbild oder Video
+  // Titelbild neben dem Text
   const haupt = seite.querySelector(".projekt__hauptbild");
-  haupt.insertAdjacentHTML(
-    "beforeend",
-    p.video
-      ? `<video src="${p.video}" ${p.bild ? `poster="${p.bild}"` : ""} controls loop muted playsinline></video>`
-      : p.bild ? `<img src="${p.bild}" alt="${sicher(p.titel)}">` : ""
-  );
-  // Gleiche Fläche für alle: Hochformate werden schmaler, Querformate breiter
-  const medium = haupt.querySelector("video, img:not(.klebeband)");
-  const einpassen = () => {
-    const format = (medium.videoWidth || medium.naturalWidth) / (medium.videoHeight || medium.naturalHeight);
-    if (format > 0) haupt.style.setProperty("--breite", `${Math.min(360, Math.round(250 * Math.sqrt(format)))}px`);
-  };
-  if (medium) {
-    medium.addEventListener(p.video ? "loadedmetadata" : "load", einpassen);
-    if (medium.complete) einpassen();
+  haupt.hidden = !p.bild;
+  if (p.bild) {
+    haupt.insertAdjacentHTML("beforeend", `<img src="${p.bild}" alt="${sicher(p.titel)}">`);
+    // Gleiche Fläche für alle: Hochformate werden schmaler, Querformate breiter
+    const bild = haupt.lastElementChild;
+    const einpassen = () => {
+      const format = bild.naturalWidth / bild.naturalHeight;
+      if (format > 0) haupt.style.setProperty("--breite", `${Math.min(360, Math.round(250 * Math.sqrt(format)))}px`);
+    };
+    bild.addEventListener("load", einpassen);
+    if (bild.complete) einpassen();
+  }
+
+  // Video gross unter Bild und Text (#t=0.1: zeigt schon vor dem Abspielen das erste Bild)
+  if (p.video) {
+    const video = seite.querySelector(".projekt__video");
+    video.hidden = false;
+    video.insertAdjacentHTML("beforeend", `<video src="${p.video}#t=0.1" controls playsinline preload="metadata" aria-label="Video: ${sicher(p.titel)}"></video>`);
   }
 
   seite.querySelector(".projekt__text").innerHTML = (p.beschreibung || "")
