@@ -19,16 +19,27 @@ function slug_fuer(string $titel, int $id): string
     return $slug;
 }
 
+// Ergänzt ältere Datenbanken einmalig: Videos können einen Titel haben, und ein Werk kann mehrere haben
+function datenbank_aktualisieren(): void
+{
+    if (abfrage("SHOW COLUMNS FROM medien LIKE 'titel'")->fetch()) return;
+    abfrage("INSERT INTO medien (projekt_id, art, datei, position)
+        SELECT p.id, 'video', p.video, 0 FROM projekte p
+        WHERE p.video <> '' AND NOT EXISTS (SELECT 1 FROM medien m WHERE m.projekt_id = p.id AND m.art = 'video')");
+    db()->exec("ALTER TABLE medien ADD COLUMN titel VARCHAR(80) NOT NULL DEFAULT ''");
+}
+
 // Alle Werke so, wie die Webseite sie braucht
 function werke_daten(bool $mit_versteckten): array
 {
+    datenbank_aktualisieren();
     $kategorien = [];
     foreach (abfrage('SELECT pk.projekt_id, k.name FROM projekt_kategorie pk JOIN kategorien k ON k.id = pk.kategorie_id ORDER BY k.position, k.id') as $z) {
         $kategorien[$z['projekt_id']][] = $z['name'];
     }
     $medien = [];
-    foreach (abfrage('SELECT projekt_id, art, datei FROM medien ORDER BY position, id') as $z) {
-        $medien[$z['projekt_id']][$z['art']][] = $z['datei'];
+    foreach (abfrage('SELECT projekt_id, art, datei, titel FROM medien ORDER BY position, id') as $z) {
+        $medien[$z['projekt_id']][$z['art']][] = $z['art'] === 'video' ? ['datei' => $z['datei'], 'titel' => $z['titel']] : $z['datei'];
     }
 
     $werke = [];
@@ -38,7 +49,7 @@ function werke_daten(bool $mit_versteckten): array
             'slug' => $p['slug'], 'titel' => $p['titel'], 'notiz' => $p['notiz'],
             'kategorien' => $kategorien[$p['id']] ?? [],
             'jahr' => $p['jahr'] === null ? null : (int) $p['jahr'],
-            'bild' => $p['bild'], 'video' => $p['video'],
+            'bild' => $p['bild'], 'videos' => $medien[$p['id']]['video'] ?? [],
             'beschreibung' => $p['beschreibung'], 'tools' => $p['tools'], 'auftraggeber' => $p['auftraggeber'],
             'bilder' => $medien[$p['id']]['bild'] ?? [], 'skizzen' => $medien[$p['id']]['skizze'] ?? [], 'seiten' => $medien[$p['id']]['seite'] ?? [],
         ];

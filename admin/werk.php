@@ -6,7 +6,8 @@ login_noetig();
 
 $id = (int) ($_GET['id'] ?? 0);
 $werk = ['titel' => '', 'notiz' => '', 'beschreibung' => '', 'jahr' => date('Y'), 'tools' => '', 'auftraggeber' => '', 'bild' => '', 'video' => '', 'sichtbar' => 0];
-$bilder = $skizzen = $seiten = $gewaehlt = [];
+$bilder = $skizzen = $seiten = $videos = $gewaehlt = [];
+datenbank_aktualisieren();
 
 if ($id) {
     $werk = abfrage('SELECT * FROM projekte WHERE id = ?', [$id])->fetch();
@@ -14,6 +15,7 @@ if ($id) {
     $bilder = abfrage("SELECT datei FROM medien WHERE projekt_id = ? AND art = 'bild' ORDER BY position, id", [$id])->fetchAll(PDO::FETCH_COLUMN);
     $skizzen = abfrage("SELECT datei FROM medien WHERE projekt_id = ? AND art = 'skizze' ORDER BY position, id", [$id])->fetchAll(PDO::FETCH_COLUMN);
     $seiten = abfrage("SELECT datei FROM medien WHERE projekt_id = ? AND art = 'seite' ORDER BY position, id", [$id])->fetchAll(PDO::FETCH_COLUMN);
+    $videos = abfrage("SELECT datei, titel FROM medien WHERE projekt_id = ? AND art = 'video' ORDER BY position, id", [$id])->fetchAll(PDO::FETCH_ASSOC);
     $gewaehlt = array_map('intval', abfrage('SELECT kategorie_id FROM projekt_kategorie WHERE projekt_id = ?', [$id])->fetchAll(PDO::FETCH_COLUMN));
 }
 $alle_kategorien = abfrage('SELECT id, name FROM kategorien ORDER BY position, id')->fetchAll();
@@ -38,11 +40,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'titel' => feld('titel', 120), 'notiz' => feld('notiz', 120), 'beschreibung' => feld('beschreibung', 10000),
         'jahr' => $jahr, 'tools' => feld('tools'), 'auftraggeber' => feld('auftraggeber'),
         'bild' => $dateien('bild')[0] ?? '',
-        'video' => '',
+        'video' => '',   // alte Spalte für ein einzelnes Video, die Videos stehen jetzt in "medien"
         'sichtbar' => isset($_POST['sichtbar']) ? 1 : 0,
     ];
-    $video = is_array($_POST['video'] ?? null) ? ($_POST['video'][0] ?? '') : '';
-    if (is_string($video) && datei_ok($video, true)) $werk['video'] = $video;
+    $videos = [];
+    $videotitel = is_array($_POST['videotitel'] ?? null) ? $_POST['videotitel'] : [];
+    foreach (is_array($_POST['videos'] ?? null) ? $_POST['videos'] : [] as $n => $d) {
+        if (!is_string($d) || !datei_ok($d, true)) continue;
+        $t = $videotitel[$n] ?? '';
+        $videos[] = ['datei' => $d, 'titel' => is_string($t) ? mb_substr(trim($t), 0, 80) : ''];
+    }
     $bilder = $dateien('bilder');
     $skizzen = $dateien('skizzen');
     $seiten = $dateien('seiten');
@@ -71,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach (['bild' => $bilder, 'skizze' => $skizzen, 'seite' => $seiten] as $art => $liste) {
             foreach ($liste as $n => $datei) abfrage('INSERT INTO medien (projekt_id, art, datei, position) VALUES (?, ?, ?, ?)', [$id, $art, $datei, $n]);
         }
+        foreach ($videos as $n => $v) abfrage("INSERT INTO medien (projekt_id, art, datei, titel, position) VALUES (?, 'video', ?, ?, ?)", [$id, $v['datei'], $v['titel'], $n]);
         abfrage('DELETE FROM projekt_kategorie WHERE projekt_id = ?', [$id]);
         foreach ($gewaehlt as $k) abfrage('INSERT INTO projekt_kategorie (projekt_id, kategorie_id) VALUES (?, ?)', [$id, $k]);
         db()->commit();
@@ -92,10 +100,11 @@ function upload_feld(string $titel, string $hilfe, string $name, array $dateien,
   <div class="upload" data-name="<?= e($name) ?>" data-mehrere="<?= $mehrere ? 1 : 0 ?>" data-video="<?= $video ? 1 : 0 ?>">
     <h2><?= e($titel) ?> <small><?= e($hilfe) ?></small></h2>
     <ul class="upload__liste">
-      <?php foreach ($dateien as $d): ?>
+      <?php foreach ($dateien as $eintrag): $d = $video ? $eintrag['datei'] : $eintrag ?>
       <li draggable="<?= $mehrere ? 'true' : 'false' ?>">
         <?php if ($video): ?><video src="../<?= e($d) ?>" muted controls preload="metadata"></video><?php else: ?><img src="../<?= e($d) ?>" alt="" draggable="false"><?php endif ?>
         <input type="hidden" name="<?= e($name) ?>[]" value="<?= e($d) ?>">
+        <?php if ($video): ?><input class="videotitel" name="videotitel[]" value="<?= e($eintrag['titel']) ?>" maxlength="80" placeholder="Titel (freiwillig)" aria-label="Titel des Videos"><?php endif ?>
         <button type="button" class="weg" aria-label="Entfernen">×</button>
       </li>
       <?php endforeach ?>
@@ -136,7 +145,7 @@ kopf($id ? $werk['titel'] : 'Neues Werk');
   <div class="karte">
     <?php
     upload_feld('Titelbild', 'JPG, PNG oder WebP', 'bild', $werk['bild'] !== '' ? [$werk['bild']] : [], false);
-    upload_feld('Video', 'MP4, erscheint auf der Seite des Werks gross unter dem Text, das Titelbild ist dort das Standbild', 'video', $werk['video'] !== '' ? [$werk['video']] : [], false, true);
+    upload_feld('Videos', 'MP4, auch mehrere. Eines erscheint gross über dem Text, mehrere nebeneinander', 'videos', $videos, true, true);
     upload_feld('Weitere Bilder', 'mehrere aufs Mal, Reihenfolge durch Ziehen', 'bilder', $bilder, true);
     upload_feld('Skizzen', 'erscheinen unter „So fing es an“', 'skizzen', $skizzen, true);
     upload_feld('Seiten zum Blättern', 'für Broschüren: alle Seiten einzeln, sortiert nach der Nummer im Dateinamen', 'seiten', $seiten, true);

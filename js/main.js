@@ -355,7 +355,8 @@ async function projektDetail(blatt, url) {
 
   // Titelbild neben dem Text. Gibt es ein Video, steht der Text allein in der Mitte
   const haupt = seite.querySelector(".projekt__hauptbild");
-  haupt.hidden = !p.bild || Boolean(p.video);
+  const videos = p.videos || (p.video ? [{ datei: p.video }] : []);
+  haupt.hidden = !p.bild || videos.length > 0;
   seite.querySelector(".projekt__haupt").classList.toggle("nur-text", haupt.hidden);
   if (!haupt.hidden) {
     haupt.insertAdjacentHTML("beforeend", `<img src="${p.bild}" alt="${sicher(p.titel)}">`);
@@ -369,11 +370,22 @@ async function projektDetail(blatt, url) {
     if (bild.complete) einpassen();
   }
 
-  // Video gross unter dem Text, das Titelbild ist das Standbild vor dem Abspielen
-  if (p.video) {
-    const video = seite.querySelector(".projekt__video");
-    video.hidden = false;
-    video.insertAdjacentHTML("beforeend", `<video src="${p.video}" ${p.bild ? `poster="${p.bild}"` : ""} controls playsinline preload="metadata" aria-label="Video: ${sicher(p.titel)}"></video>`);
+  // Videos über dem Text: eines gross, mehrere nebeneinander.
+  // #t=0.1 zeigt vor dem Abspielen das erste Bild des Videos, nicht das Titelbild
+  if (videos.length) {
+    const reihe = seite.querySelector(".projekt__videos");
+    const mehrere = videos.length > 1;
+    reihe.hidden = false;
+    reihe.classList.toggle("sind-mehrere", mehrere);
+    reihe.innerHTML = videos
+      .map((v, i) => `
+        <figure class="eingeklebt projekt__video" style="--r: ${mehrere ? [-1.2, 0.8, -0.6][i % 3] : 0}deg">
+          <img class="klebeband klebeband--links" src="assets/img/deko/klebeband-${(i % 3) + 1}.png" alt="">
+          <img class="klebeband klebeband--rechts" src="assets/img/deko/klebeband-${((i + 1) % 3) + 1}.png" alt="">
+          <video src="${v.datei}#t=0.1" controls playsinline preload="metadata" aria-label="Video: ${sicher(v.titel || p.titel)}"></video>
+          ${v.titel ? `<figcaption>${sicher(v.titel)}</figcaption>` : ""}
+        </figure>`)
+      .join("");
   }
 
   seite.querySelector(".projekt__text").innerHTML = (p.beschreibung || "")

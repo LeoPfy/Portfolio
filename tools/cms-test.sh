@@ -63,12 +63,22 @@ senden "$ORT/boese" 0 1 1 | enthaelt '"fehler"' || fehler "Falsche Datei als Vid
 # Werk anlegen: versteckt nur in der Vorschau, sichtbar auch auf der Webseite, dann löschen
 KAT=$(hol "$A/werk.php" | grep -oP 'name="kategorien\[\]" value="\K\d+' | sed -n 1,2p)
 werk() { status "$A/werk.php$1" -d "csrf=$S" --data-urlencode 'titel=Grüsse "Test" & <b>Mehr</b>' -d 'jahr=2026' $(for k in $KAT; do echo "-d kategorien[]=$k"; done) -d "bild[]=$BILD" -d "seiten[]=$BILD" -d "seiten[]=assets/img/figuren/zeigend.png" -d 'speichern=1' "${@:2}"; }
+# Eine Datenbank von früher: ohne Videotitel, das Video steht noch direkt beim Werk
+ALT=uploads/$(printf 'c%.0s' {1..32}).mp4
+mysql -h127.0.0.1 -uroot -proot cms_test -e "ALTER TABLE medien DROP COLUMN titel; UPDATE projekte SET video = '$ALT' ORDER BY id LIMIT 1;" 2> /dev/null
+hol "$A/vorschau.php" | tr -d '\\' | enthaelt "$ALT" || fehler "Bisheriges Video wird nicht übernommen"
+hol "$A/werk.php?id=1" | enthaelt "$ALT" || fehler "Bisheriges Video fehlt im Formular"
 ID=$(werk '' | grep -oP 'id=\K\d+') || fehler "Werk anlegen klappt nicht"
 [ "$(json 'count($d["projekte"])')" = "$VORHER" ] || fehler "Verstecktes Werk ist öffentlich"
 hol "$A/vorschau.php" | enthaelt 'gruesse-test-b-mehr-b' || fehler "Werk fehlt in der Vorschau"
 werk "?id=$ID" -d 'sichtbar=1' > /dev/null
 [ "$(json '$d["projekte"][0]["slug"] . count($d["projekte"][0]["kategorien"])')" = gruesse-test-b-mehr-b2 ] || fehler "Sichtbares Werk ist nicht zuoberst auf der Webseite"
 [ "$(json 'implode(",", $d["projekte"][0]["seiten"])')" = "$BILD,assets/img/figuren/zeigend.png" ] || fehler "Seiten zum Blättern fehlen"
+# Mehrere Videos, jedes behält seinen Titel; Falsches dazwischen fällt weg
+V1=uploads/$(printf 'a%.0s' {1..32}).mp4; V2=uploads/$(printf 'b%.0s' {1..32}).mp4
+werk "?id=$ID" -d 'sichtbar=1' -d "videos[]=$V1" -d 'videotitel[]=Plopp' -d 'videos[]=../boese.mp4' -d 'videotitel[]=Falsch' -d "videos[]=$V2" -d 'videotitel[]=Die Blume' > /dev/null
+[ "$(json 'implode(",", array_map(fn($v) => $v["datei"] . $v["titel"], $d["projekte"][0]["videos"]))')" = "${V1}Plopp,${V2}Die Blume" ] || fehler "Mehrere Videos klappen nicht"
+hol "$A/werk.php?id=$ID" | enthaelt 'value="Die Blume"' || fehler "Videotitel fehlt im Formular"
 [[ $(status "$A/index.php" -d "csrf=$S" $(hol "$A/index.php" | grep -oP 'data-id="\K\d+' | tac | sed 's/^/-d reihenfolge[]=/')) == 204* ]] || fehler "Sortieren klappt nicht"
 [ "$(json 'end($d["projekte"])["slug"]')" = gruesse-test-b-mehr-b ] || fehler "Reihenfolge stimmt nicht"
 [[ $(status "$A/kategorien.php" -d "csrf=$S&name=Neu") == 302* ]] || fehler "Kategorie anlegen klappt nicht"

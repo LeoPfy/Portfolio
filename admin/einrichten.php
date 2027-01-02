@@ -34,6 +34,7 @@ $tabellen = [
         projekt_id INT NOT NULL,
         art VARCHAR(10) NOT NULL,
         datei VARCHAR(200) NOT NULL,
+        titel VARCHAR(80) NOT NULL DEFAULT \'\',
         position INT NOT NULL,
         FOREIGN KEY (projekt_id) REFERENCES projekte(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4',
@@ -88,12 +89,13 @@ function bisherige_uebernehmen(): void
     foreach ($daten['projekte'] ?? [] as $i => $p) {
         abfrage('INSERT INTO projekte (slug, titel, notiz, beschreibung, jahr, tools, auftraggeber, bild, video, sichtbar, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)', [
             $p['slug'], $p['titel'], $p['notiz'] ?? '', $p['beschreibung'] ?? '', $p['jahr'] ?? null,
-            $p['tools'] ?? '', $p['auftraggeber'] ?? '', $p['bild'], $p['video'] ?? '', $i,
+            $p['tools'] ?? '', $p['auftraggeber'] ?? '', $p['bild'], '', $i,
         ]);
         $id = (int) db()->lastInsertId();
         foreach (['bild' => 'bilder', 'skizze' => 'skizzen', 'seite' => 'seiten'] as $art => $liste) {
             foreach ($p[$liste] ?? [] as $n => $datei) abfrage('INSERT INTO medien (projekt_id, art, datei, position) VALUES (?, ?, ?, ?)', [$id, $art, $datei, $n]);
         }
+        foreach ($p['videos'] ?? [] as $n => $v) abfrage("INSERT INTO medien (projekt_id, art, datei, titel, position) VALUES (?, 'video', ?, ?, ?)", [$id, $v['datei'], $v['titel'] ?? '', $n]);
         foreach ($p['kategorien'] ?? [] as $k) {
             abfrage('INSERT INTO projekt_kategorie (projekt_id, kategorie_id) SELECT ?, id FROM kategorien WHERE name = ?', [$id, $k]);
         }

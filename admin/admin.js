@@ -127,7 +127,10 @@ document.querySelectorAll(".upload").forEach((feld) => {
     const versteckt = Object.assign(document.createElement("input"), { type: "hidden", name: `${name}[]`, value: pfad });
     const weg = Object.assign(document.createElement("button"), { type: "button", className: "weg", textContent: "×" });
     weg.setAttribute("aria-label", "Entfernen");
-    return [bild, versteckt, weg];
+    if (!video) return [bild, versteckt, weg];
+    const titel = Object.assign(document.createElement("input"), { className: "videotitel", name: "videotitel[]", maxLength: 80, placeholder: "Titel (freiwillig)" });
+    titel.setAttribute("aria-label", "Titel des Videos");
+    return [bild, versteckt, titel, weg];
   }
   function melden(text) {
     fehler.textContent = text;
@@ -143,6 +146,9 @@ document.querySelectorAll(".upload").forEach((feld) => {
     if (weg) { weg.closest("li").remove(); geaendert = true; }
   });
   if (mehrere) ziehbar(liste, () => (geaendert = true));
+  // Text im Titel markieren soll das Video nicht verschieben
+  liste.addEventListener("focusin", (e) => e.target.matches(".videotitel") && (e.target.closest("li").draggable = false));
+  liste.addEventListener("focusout", (e) => e.target.matches(".videotitel") && (e.target.closest("li").draggable = true));
 });
 
 // ---------- Formular ----------

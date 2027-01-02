@@ -67,7 +67,8 @@ legend { font-weight: 700; padding: 0; margin-bottom: 0.4rem; }
 .upload__liste li { position: relative; width: 140px; height: 140px; background: var(--papier); border: 1px solid var(--rand); border-radius: 6px; display: grid; place-items: center; margin-bottom: 0.75rem; }
 .upload__liste li[draggable="true"] { cursor: grab; }
 .upload__liste img, .upload__liste video { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; min-height: 0; }
-.upload[data-video="1"] .upload__liste li { width: 280px; height: 170px; }
+.upload[data-video="1"] .upload__liste li { width: 280px; height: 220px; grid-template-rows: minmax(0, 1fr) auto; }
+.upload__liste .videotitel { width: 100%; margin: 0; }
 progress { width: 80%; accent-color: var(--tusche); }
 .weg { position: absolute; top: 4px; right: 4px; width: 1.8rem; height: 1.8rem; padding: 0; line-height: 1; border-radius: 50%; }
 .ablage { position: relative; margin: 0; padding: 1rem; text-align: center; font-weight: 400; color: var(--grau); border: 1.5px dashed #a8a397; border-radius: 6px; cursor: pointer; }
