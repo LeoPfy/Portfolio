@@ -793,9 +793,9 @@ html.mit-cover { overflow: hidden; }
 /* Alle Titelbilder haben etwa gleich viel Fläche, egal ob hoch oder quer (--breite rechnet main.js aus) */
 .projekt__hauptbild.eingeklebt > img:not(.klebeband) { display: block; width: var(--breite, 250px); max-width: 100%; height: auto; }
 
-/* Video gross unter Bild und Text, auch im Hochformat ganz auf dem Bildschirm */
+/* Video gross unter dem Text, auch im Hochformat ganz auf dem Bildschirm */
 .projekt__video { width: fit-content; max-width: min(100%, 960px); margin: 0 auto calc(var(--zeile) * 3); }
-.projekt__video.eingeklebt > video { display: block; width: auto; min-width: min(100%, 16rem); max-width: 100%; max-height: 80vh; background: #000; }
+.projekt__video.eingeklebt > video { display: block; width: auto; min-width: min(100%, 16rem); max-width: 100%; max-height: 80vh; background: var(--papier); }
 .projekt__video .klebeband--links { left: 3%; transform: rotate(-25deg); }
 .projekt__video .klebeband--rechts { left: auto; right: 3%; transform: rotate(22deg); }
 .eingeklebt[hidden] { display: none; }
@@ -805,6 +805,8 @@ html.mit-cover { overflow: hidden; }
 
 .projekt__text { flex: 1 1 18rem; max-width: 40rem; }
 .projekt__text > p:first-child { margin-top: 0; }
+.projekt__haupt.nur-text { margin-bottom: calc(var(--zeile) * 2); }
+.nur-text .projekt__text { text-align: center; margin: 0 auto; }
 @media (max-width: 1000px) {
   .projekt__haupt { flex-direction: column; }
   .projekt__hauptbild { max-width: 100%; }

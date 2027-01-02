@@ -353,10 +353,11 @@ async function projektDetail(blatt, url) {
     .map(([name, wert]) => `<div><dt>${name}</dt><dd>${sicher(String(wert))}</dd></div>`)
     .join("");
 
-  // Titelbild neben dem Text
+  // Titelbild neben dem Text. Gibt es ein Video, steht der Text allein in der Mitte
   const haupt = seite.querySelector(".projekt__hauptbild");
-  haupt.hidden = !p.bild;
-  if (p.bild) {
+  haupt.hidden = !p.bild || Boolean(p.video);
+  seite.querySelector(".projekt__haupt").classList.toggle("nur-text", haupt.hidden);
+  if (!haupt.hidden) {
     haupt.insertAdjacentHTML("beforeend", `<img src="${p.bild}" alt="${sicher(p.titel)}">`);
     // Gleiche Fläche für alle: Hochformate werden schmaler, Querformate breiter
     const bild = haupt.lastElementChild;
@@ -368,11 +369,11 @@ async function projektDetail(blatt, url) {
     if (bild.complete) einpassen();
   }
 
-  // Video gross unter Bild und Text (#t=0.1: zeigt schon vor dem Abspielen das erste Bild)
+  // Video gross unter dem Text, das Titelbild ist das Standbild vor dem Abspielen
   if (p.video) {
     const video = seite.querySelector(".projekt__video");
     video.hidden = false;
-    video.insertAdjacentHTML("beforeend", `<video src="${p.video}#t=0.1" controls playsinline preload="metadata" aria-label="Video: ${sicher(p.titel)}"></video>`);
+    video.insertAdjacentHTML("beforeend", `<video src="${p.video}" ${p.bild ? `poster="${p.bild}"` : ""} controls playsinline preload="metadata" aria-label="Video: ${sicher(p.titel)}"></video>`);
   }
 
   seite.querySelector(".projekt__text").innerHTML = (p.beschreibung || "")

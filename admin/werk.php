@@ -136,7 +136,7 @@ kopf($id ? $werk['titel'] : 'Neues Werk');
   <div class="karte">
     <?php
     upload_feld('Titelbild', 'JPG, PNG oder WebP', 'bild', $werk['bild'] !== '' ? [$werk['bild']] : [], false);
-    upload_feld('Video', 'MP4, erscheint auf der Seite des Werks gross unter Bild und Text', 'video', $werk['video'] !== '' ? [$werk['video']] : [], false, true);
+    upload_feld('Video', 'MP4, erscheint auf der Seite des Werks gross unter dem Text, das Titelbild ist dort das Standbild', 'video', $werk['video'] !== '' ? [$werk['video']] : [], false, true);
     upload_feld('Weitere Bilder', 'mehrere aufs Mal, Reihenfolge durch Ziehen', 'bilder', $bilder, true);
     upload_feld('Skizzen', 'erscheinen unter „So fing es an“', 'skizzen', $skizzen, true);
     upload_feld('Seiten zum Blättern', 'für Broschüren: alle Seiten einzeln, sortiert nach der Nummer im Dateinamen', 'seiten', $seiten, true);
